@@ -1,0 +1,11 @@
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Cegah akses langsung ke folder sensitif
+    RewriteRule ^(config|storage|vendor|app|docs)(\/.*)?$ - [F,L,NC]
+    RewriteRule ^\..* - [F,L]
+
+    RewriteRule ^$ public/ [L]
+    RewriteCond %{REQUEST_URI} !/public/
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>

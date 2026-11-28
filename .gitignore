@@ -1,0 +1,19 @@
+# Composer dependencies
+vendor/
+
+# Environment configuration
+config/.env
+
+# Runtime storage (tetap pertahankan .gitkeep)
+storage/logs/*
+storage/mpdf/*
+storage/sessions/*
+!**/.gitkeep
+
+# Temporary & scratch files
+scratch/
+.phpunit.result.cache
+
+# OS generated files
+Thumbs.db
+.DS_Store
