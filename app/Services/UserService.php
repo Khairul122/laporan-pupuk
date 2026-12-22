@@ -49,7 +49,7 @@ class UserService
     {
         $password = $data['password'] ?? 'Admin#2026';
         $data['password_hash'] = password_hash($password, PASSWORD_DEFAULT);
-        $data['must_change_password'] = 1; // Wajib ubah password saat login pertama
+        $data['must_change_password'] = 1;
 
         $id = $this->userRepo->create($data);
         $this->logService->log('create', 'user', "Menambah pengguna baru: {$data['nama']} ({$data['username']})", $id, null, [
@@ -66,7 +66,6 @@ class UserService
         $currentId = (int) Auth::id();
         $adminCount = $this->userRepo->countActiveAdmins();
 
-        // Validasi aturan admin terakhir (UserPolicy)
         if (!UserPolicy::canChangeRole($id, $data['role'], $adminCount, $currentId)) {
             throw new ValidationException(['role' => ['Tidak dapat menurunkan role admin terakhir. Sistem harus memiliki minimal satu admin aktif.']]);
         }
@@ -91,7 +90,6 @@ class UserService
             throw new ValidationException(['user' => ['Pengguna tidak ditemukan.']]);
         }
 
-        // Jika akan dinonaktifkan
         if ((int) $user['is_active'] === 1 && !UserPolicy::canDeactivate($id, $adminCount, $currentId)) {
             throw new ValidationException(['is_active' => ['Tidak dapat menonaktifkan admin terakhir yang sedang aktif.']]);
         }
@@ -109,7 +107,7 @@ class UserService
         }
 
         $hash = password_hash($newPassword, PASSWORD_DEFAULT);
-        $this->userRepo->updatePassword($id, $hash, 1); // Wajib ganti password
+        $this->userRepo->updatePassword($id, $hash, 1);
 
         $this->logService->log('update', 'user', "Mereset password pengguna: {$user['nama']}", $id);
     }

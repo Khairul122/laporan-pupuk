@@ -8,9 +8,6 @@ use RuntimeException;
 
 class View
 {
-    /**
-     * Render view dengan layout opsional.
-     */
     public static function render(string $viewPath, array $data = [], ?string $layout = 'app'): string
     {
         $viewFile = BASE_PATH . '/app/Views/' . str_replace('.', '/', $viewPath) . '.php';
@@ -18,14 +15,12 @@ class View
             throw new RuntimeException("View [$viewPath] tidak ditemukan di $viewFile");
         }
 
-        // Siapkan variabel global bila layout 'app' atau 'auth' dipakai
         if ($layout === 'app') {
             $data = self::enrichGlobalAppData($data);
         } elseif ($layout === 'auth') {
             $data = self::enrichGlobalAuthData($data);
         }
 
-        // Ekstrak data untuk view
         extract($data, EXTR_SKIP);
 
         ob_start();
@@ -35,11 +30,9 @@ class View
         if ($layout !== null) {
             $layoutFile = BASE_PATH . '/app/Views/layouts/' . $layout . '.php';
             if (!file_exists($layoutFile)) {
-                // Jika layout belum dibuat oleh UI, kembalikan content langsung atau layout dasar
                 return $content;
             }
 
-            // Variabel $content siap dipakai layout
             ob_start();
             include $layoutFile;
             return ob_get_clean();
@@ -48,9 +41,6 @@ class View
         return $content;
     }
 
-    /**
-     * Render partial view.
-     */
     public static function partial(string $partialPath, array $data = []): string
     {
         $file = BASE_PATH . '/app/Views/partials/' . str_replace('.', '/', $partialPath) . '.php';
@@ -67,30 +57,23 @@ class View
         return ob_get_clean();
     }
 
-    /**
-     * Isi variabel global sesuai kontrak TASKS.md §3.0.
-     */
     private static function enrichGlobalAppData(array $data): array
     {
         $config = require BASE_PATH . '/config/app.php';
         $user = Auth::user();
 
-        // Hitung stok alert count untuk badge navbar
         $stokAlertCount = 0;
         try {
             $pdo = Database::getConnection();
             $stmt = $pdo->query("SELECT COUNT(*) FROM v_stok_pupuk WHERE is_active = 1 AND stok_minimum > 0 AND sisa <= stok_minimum");
             $stokAlertCount = (int) $stmt->fetchColumn();
         } catch (\Throwable) {
-            // Abaikan jika query gagal
         }
 
-        // Susun menu berdasarkan role
         $role = $user['role'] ?? 'karyawan';
         $currentPath = (new Request())->path();
 
         $menu = [];
-        // Dashboard
         $menu[] = [
             'key'    => 'dashboard',
             'label'  => 'Dashboard',
@@ -99,72 +82,73 @@ class View
             'active' => $currentPath === '/dashboard' || $currentPath === '/',
         ];
 
-        // Pengeluaran
+        $menu[] = [
+            'key'    => 'harian',
+            'label'  => 'Input harian',
+            'icon'   => 'ti ti-table-plus',
+            'url'    => url('/pengeluaran/harian'),
+            'active' => $currentPath === '/pengeluaran/harian',
+        ];
+
         $menu[] = [
             'key'    => 'pengeluaran',
             'label'  => 'Pengeluaran',
             'icon'   => 'ti ti-arrow-up-right',
             'url'    => url('/pengeluaran'),
-            'active' => str_starts_with($currentPath, '/pengeluaran'),
+            'active' => str_starts_with($currentPath, '/pengeluaran') && $currentPath !== '/pengeluaran/harian',
         ];
 
-        // Sisa Stok
         $menu[] = [
             'key'    => 'stok',
-            'label'  => 'Sisa Stok',
+            'label'  => 'Sisa stok',
             'icon'   => 'ti ti-package',
             'url'    => url('/stok'),
             'active' => $currentPath === '/stok' || str_starts_with($currentPath, '/stok/kartu'),
         ];
 
-        // Loading Kapal (Admin & Karyawan)
         $menu[] = [
             'key'    => 'kapal',
-            'label'  => 'Loading Kapal',
+            'label'  => 'Loading kapal',
             'icon'   => 'ti ti-ship',
             'url'    => url('/kapal'),
             'active' => str_starts_with($currentPath, '/kapal'),
         ];
 
         if ($role === 'admin') {
-            // Stok Masuk (Admin)
             $menu[] = [
                 'key'    => 'stok-masuk',
-                'label'  => 'Stok Masuk',
+                'label'  => 'Stok masuk',
                 'icon'   => 'ti ti-arrow-down-left',
                 'url'    => url('/stok-masuk'),
                 'active' => str_starts_with($currentPath, '/stok-masuk'),
             ];
 
-            // Akumulasi Awal Tahunan (Admin)
             $menu[] = [
                 'key'    => 'akumulasi',
-                'label'  => 'Akumulasi Awal',
+                'label'  => 'Akumulasi awal',
                 'icon'   => 'ti ti-calendar-stats',
                 'url'    => url('/akumulasi'),
                 'active' => str_starts_with($currentPath, '/akumulasi'),
             ];
 
-            // Laporan (Admin & Karyawan can access according to rules, but primary menu)
             $menu[] = [
                 'key'    => 'laporan',
-                'label'  => 'Laporan & PDF',
+                'label'  => 'Laporan',
                 'icon'   => 'ti ti-file-analytics',
                 'url'    => url('/laporan'),
                 'active' => str_starts_with($currentPath, '/laporan'),
             ];
 
-            // Master Data (Submenu)
             $isMasterActive = str_starts_with($currentPath, '/master/');
             $menu[] = [
                 'key'      => 'master',
-                'label'    => 'Master Data',
+                'label'    => 'Master data',
                 'icon'     => 'ti ti-database',
                 'url'      => url('/master/jenis-pupuk'),
                 'active'   => $isMasterActive,
                 'children' => [
                     [
-                        'label'  => 'Jenis Pupuk',
+                        'label'  => 'Jenis pupuk',
                         'url'    => url('/master/jenis-pupuk'),
                         'active' => str_starts_with($currentPath, '/master/jenis-pupuk'),
                     ],
@@ -174,14 +158,13 @@ class View
                         'active' => str_starts_with($currentPath, '/master/satuan'),
                     ],
                     [
-                        'label'  => 'Lokasi / Blok',
+                        'label'  => 'Lokasi / blok',
                         'url'    => url('/master/lokasi'),
                         'active' => str_starts_with($currentPath, '/master/lokasi'),
                     ],
                 ],
             ];
 
-            // Pengguna
             $menu[] = [
                 'key'    => 'users',
                 'label'  => 'Pengguna',
@@ -190,28 +173,25 @@ class View
                 'active' => str_starts_with($currentPath, '/users'),
             ];
 
-            // Pengaturan
             $menu[] = [
                 'key'    => 'pengaturan',
-                'label'  => 'Pengaturan Kop',
+                'label'  => 'Kop dan laporan',
                 'icon'   => 'ti ti-settings',
                 'url'    => url('/pengaturan'),
                 'active' => str_starts_with($currentPath, '/pengaturan'),
             ];
 
-            // Log Aktivitas
             $menu[] = [
                 'key'    => 'log',
-                'label'  => 'Log Aktivitas',
+                'label'  => 'Log aktivitas',
                 'icon'   => 'ti ti-history',
                 'url'    => url('/log-aktivitas'),
                 'active' => str_starts_with($currentPath, '/log-aktivitas'),
             ];
         } else {
-            // Karyawan boleh mencetak laporan harian
             $menu[] = [
                 'key'    => 'laporan',
-                'label'  => 'Laporan Harian',
+                'label'  => 'Laporan harian',
                 'icon'   => 'ti ti-file-analytics',
                 'url'    => url('/laporan'),
                 'active' => str_starts_with($currentPath, '/laporan'),

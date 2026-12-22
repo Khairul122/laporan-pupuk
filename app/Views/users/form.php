@@ -1,5 +1,4 @@
 <?php
-/** Kontrak §3.8 (form). */
 require __DIR__ . '/../partials/form-helpers.php';
 $v_role = (string) old('role', $item['role']);
 $v_active = (string) old('is_active', $item['is_active'] ? '1' : '0');
@@ -48,7 +47,7 @@ $v_active = (string) old('is_active', $item['is_active'] ? '1' : '0');
           </div>
 
           <?php if ($password_required): ?>
-          <div class="col-12"><hr class="my-1"><p class="text-secondary small mb-0">Password awal — pengguna wajib menggantinya saat login pertama. Minimal 8 karakter, berisi huruf dan angka.</p></div>
+          <div class="col-12"><hr class="my-1"><p class="text-secondary small mb-0">Password awal. Pengguna wajib menggantinya saat login pertama. Minimal 8 karakter, berisi huruf dan angka.</p></div>
           <div class="col-12 col-md-6">
             <label class="form-label" for="password">Password <span class="req" aria-hidden="true">*</span></label>
             <input type="password" id="password" name="password" class="form-control<?= $inv('password') ?>" required minlength="8" autocomplete="new-password"<?= $aria('password') ?>>
@@ -65,7 +64,7 @@ $v_active = (string) old('is_active', $item['is_active'] ? '1' : '0');
             <input type="hidden" name="is_active" value="0">
             <label class="form-check form-switch form-switch-lg mb-0">
               <input class="form-check-input" type="checkbox" name="is_active" value="1" id="is_active"<?= $v_active === '1' ? ' checked' : '' ?>>
-              <span class="form-check-label">Akun aktif — boleh login</span>
+              <span class="form-check-label">Akun aktif dan boleh masuk</span>
             </label>
             <?= $ferr('is_active') ?>
           </div>
@@ -73,7 +72,7 @@ $v_active = (string) old('is_active', $item['is_active'] ? '1' : '0');
       </div>
       <div class="card-footer d-flex flex-wrap gap-2 justify-content-end">
         <a href="<?= e(url('/users')) ?>" class="btn">Batal</a>
-        <button type="submit" class="btn btn-primary"><i class="ti ti-device-floppy me-1" aria-hidden="true"></i>Simpan</button>
+        <button type="submit" class="btn btn-primary">Simpan</button>
       </div>
     </form>
   </div>

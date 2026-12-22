@@ -1,0 +1,1 @@
+data-action="<?= e(url('/logout')) ?>" data-title="Keluar dari aplikasi?" data-button="Ya, keluar" data-variant="danger" data-icon="ti-logout" data-message="Anda perlu masuk kembali untuk melanjutkan."

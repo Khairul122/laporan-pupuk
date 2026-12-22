@@ -46,7 +46,6 @@ class Session
         session_start();
         self::$started = true;
 
-        // Cek idle timeout (SPEC 4.1: 30 menit)
         $idleLimit = ($sessionConfig['idle_minutes'] ?? 30) * 60;
         $now = time();
 
@@ -54,13 +53,12 @@ class Session
             if ($now - $_SESSION['last_activity'] > $idleLimit) {
                 self::destroy();
                 self::start();
-                self::flash('warning', 'Sesi Anda telah berakhir karena tidak ada aktivitas. Silakan login kembali.');
+                self::flash('warning', 'Sesi berakhir karena tidak ada aktivitas. Silakan masuk lagi.');
                 return;
             }
         }
         $_SESSION['last_activity'] = $now;
 
-        // Kelola pesan flash
         self::ageFlashData();
     }
 

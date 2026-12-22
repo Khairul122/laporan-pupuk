@@ -1,13 +1,12 @@
 <?php
-/** Kontrak §3.3 v2 (kapal/show). Detail kapal, progress bar, input sesi muat live Kumulatif & Balance, riwayat sesi muat. */
 require __DIR__ . '/../partials/form-helpers.php';
 $isFin = ($kapal['status'] ?? '') === 'FINISHED';
 $v_shift = (string) old('shift', $form_muat['shift'] ?? 'DAY');
 $v_komp = (int) old('kompartemen_id', $form_muat['kompartemen_id'] ?? 0);
-$opsi_shift = $opsi_shift ?? [['value' => 'DAY', 'label' => 'Day Shift'], ['value' => 'NIGHT', 'label' => 'Night Shift']];
+$opsi_shift = $opsi_shift ?? [['value' => 'DAY', 'label' => 'Day Shift'], ['value' => 'NIGHT', 'label' => 'Swing Shift']];
 ?>
 <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
-  <a href="<?= e(url('/kapal')) ?>" class="btn"><i class="ti ti-arrow-left me-1" aria-hidden="true"></i>Kembali</a>
+  <a href="<?= e(url('/kapal')) ?>" class="btn">Kembali</a>
   <div class="me-auto"></div>
   <?php if (!empty($is_admin)): ?>
     <a href="<?= e(url('/kapal/' . (int) $kapal['id'] . '/edit')) ?>" class="btn"><i class="ti ti-pencil me-1" aria-hidden="true"></i>Edit kapal</a>
@@ -15,54 +14,23 @@ $opsi_shift = $opsi_shift ?? [['value' => 'DAY', 'label' => 'Day Shift'], ['valu
 </div>
 
 <div class="row g-3 mb-3">
-  <div class="col-12 col-lg-7">
-    <div class="card h-100">
-      <div class="card-header">
-        <div>
-          <h2 class="card-title mb-1"><i class="ti ti-ship me-1" aria-hidden="true"></i><?= e($kapal['nama_kapal']) ?></h2>
-          <div class="small text-secondary"><?= e($kapal['jenis_nama']) ?> · <?= e($kapal['dermaga']) ?></div>
-        </div>
-        <span class="badge ms-auto <?= $isFin ? 'bg-green-lt' : 'bg-amber-lt' ?>"><?= e($kapal['status']) ?></span>
+  <div class="col-12 col-lg-7 d-flex flex-column gap-3">
+    <section class="lp-kapal" aria-label="Ringkasan kapal">
+      <div class="lp-kapal-kepala">
+        <div><h2 class="lp-kapal-nama text-white m-0"><?= e($kapal['jenis_nama']) ?></h2><small><?= e($kapal['dermaga']) ?></small></div>
+        <div class="text-end"><div class="lp-kapal-persen"><?= (int) $kapal['persen'] ?>%</div><small><?= $isFin ? 'Selesai dimuat' : 'Sedang dimuat' ?></small></div>
       </div>
-      <div class="card-body">
-        <div class="row g-3 mb-3">
-          <div class="col-6 col-sm-4">
-            <div class="small text-secondary">Gudang tujuan</div>
-            <div class="fw-semibold"><?= e($kapal['gudang_tujuan']) ?></div>
-          </div>
-          <div class="col-6 col-sm-4">
-            <div class="small text-secondary">Tanggal mulai</div>
-            <div class="fw-semibold"><?= e($kapal['tanggal_mulai_fmt']) ?></div>
-          </div>
-          <div class="col-6 col-sm-4">
-            <div class="small text-secondary">Tanggal selesai</div>
-            <div class="fw-semibold"><?= !empty($kapal['tanggal_selesai_fmt']) ? e($kapal['tanggal_selesai_fmt']) : '–' ?></div>
-          </div>
-          <div class="col-6 col-sm-3">
-            <div class="small text-secondary">Party (Target)</div>
-            <div class="fw-bold fs-4 num"><?= e($kapal['party_fmt']) ?> Ton</div>
-          </div>
-          <div class="col-6 col-sm-3">
-            <div class="small text-secondary">Muat awal</div>
-            <div class="fw-semibold num"><?= e($kapal['muat_awal_fmt']) ?> Ton</div>
-          </div>
-          <div class="col-6 col-sm-3">
-            <div class="small text-secondary">Kumulatif</div>
-            <div class="fw-bold fs-4 text-primary num"><?= e($kapal['kumulatif_fmt']) ?> Ton</div>
-          </div>
-          <div class="col-6 col-sm-3">
-            <div class="small text-secondary">Balance</div>
-            <div class="fw-bold fs-4 num <?= (float) $kapal['balance'] <= 0 ? 'text-success' : '' ?>"><?= e($kapal['balance_fmt']) ?> Ton</div>
-          </div>
-        </div>
-        <div class="d-flex justify-content-between small mb-1">
-          <span class="text-secondary">Progres pemuatan</span>
-          <span class="fw-semibold num"><?= (int) $kapal['persen'] ?>%</span>
-        </div>
-        <div class="progress progress-md">
-          <div class="progress-bar <?= $isFin ? 'bg-success' : 'bg-primary' ?>" style="width: <?= (int) $kapal['persen'] ?>%" role="progressbar" aria-valuenow="<?= (int) $kapal['persen'] ?>" aria-valuemin="0" aria-valuemax="100"></div>
-        </div>
-      </div>
+      <dl>
+        <div><dt>Gudang tujuan</dt><dd><?= e($kapal['gudang_tujuan']) ?></dd></div>
+        <div><dt>Mulai</dt><dd><?= e($kapal['tanggal_mulai_fmt']) ?></dd></div>
+        <div><dt>Selesai</dt><dd><?= !empty($kapal['tanggal_selesai_fmt']) ? e($kapal['tanggal_selesai_fmt']) : 'Belum' ?></dd></div>
+      </dl>
+      <?php $palka_persen = $kapal['persen']; require __DIR__ . '/../partials/gambar-kapal.php'; ?>
+    </section>
+    <div class="row g-3">
+      <?php foreach ([['Party (target)', 'party_fmt'], ['Muat awal', 'muat_awal_fmt'], ['Kumulatif', 'kumulatif_fmt'], ['Balance', 'balance_fmt']] as [$label, $kunci]): ?>
+        <div class="col-6"><?php $stat = ['label' => $label, 'value' => $kapal[$kunci], 'unit' => 'Ton']; require __DIR__ . '/../partials/stat-card.php'; ?></div>
+      <?php endforeach; ?>
     </div>
   </div>
 
@@ -73,7 +41,7 @@ $opsi_shift = $opsi_shift ?? [['value' => 'DAY', 'label' => 'Day Shift'], ['valu
           data-kapal-party="<?= e($kapal['party_ton']) ?>"
           data-kapal-kumulatif-base="<?= e($kapal['kumulatif']) ?>">
       <?= $csrf_field ?>
-      <div class="card-header"><h2 class="card-title"><i class="ti ti-anchor" aria-hidden="true"></i>Catat sesi muat</h2></div>
+      <div class="card-header"><h2 class="card-title">Catat sesi muat</h2></div>
       <div class="card-body">
         <?php if ($isFin): ?>
           <div class="text-secondary">Pengapalan ini sudah berstatus <strong>FINISHED</strong> (target party terpenuhi).</div>
@@ -121,11 +89,11 @@ $opsi_shift = $opsi_shift ?? [['value' => 'DAY', 'label' => 'Day Shift'], ['valu
           <div class="col-12">
             <div class="lp-stok-live py-2 px-3">
               <div class="d-flex justify-content-between small">
-                <span class="text-secondary">Proyeksi Kumulatif:</span>
+                <span class="text-secondary">Proyeksi kumulatif</span>
                 <strong data-kapal-proj-kumulatif><?= e($kapal['kumulatif_fmt']) ?> Ton</strong>
               </div>
               <div class="d-flex justify-content-between small mt-1">
-                <span class="text-secondary">Proyeksi Balance:</span>
+                <span class="text-secondary">Proyeksi balance</span>
                 <strong data-kapal-proj-balance><?= e($kapal['balance_fmt']) ?> Ton</strong>
               </div>
               <div class="text-danger small mt-1" data-kapal-proj-warning hidden>
@@ -142,7 +110,7 @@ $opsi_shift = $opsi_shift ?? [['value' => 'DAY', 'label' => 'Day Shift'], ['valu
       </div>
       <?php if (!$isFin): ?>
       <div class="card-footer d-flex justify-content-end">
-        <button type="submit" class="btn btn-primary w-100"><i class="ti ti-device-floppy me-1" aria-hidden="true"></i>Simpan sesi muat</button>
+        <button type="submit" class="btn btn-primary w-100">Simpan sesi muat</button>
       </div>
       <?php endif; ?>
     </form>
@@ -150,14 +118,14 @@ $opsi_shift = $opsi_shift ?? [['value' => 'DAY', 'label' => 'Day Shift'], ['valu
 </div>
 
 <div class="card">
-  <div class="card-header"><h2 class="card-title"><i class="ti ti-history" aria-hidden="true"></i>Riwayat sesi muat</h2></div>
+  <div class="card-header"><h2 class="card-title">Riwayat sesi muat</h2></div>
   <?php if ($muat_rows): ?>
   <div class="table-responsive">
     <table class="table table-vcenter card-table table-hover table-mobile-cards">
       <caption class="visually-hidden">Riwayat sesi muat kapal</caption>
       <thead>
         <tr>
-          <th scope="col">Tanggal &amp; Shift</th>
+          <th scope="col">Tanggal &amp; shift</th>
           <th scope="col">Kompartemen</th>
           <th scope="col" class="text-end">Muat (Ton)</th>
           <th scope="col">Petugas</th>
@@ -169,9 +137,9 @@ $opsi_shift = $opsi_shift ?? [['value' => 'DAY', 'label' => 'Day Shift'], ['valu
       <tbody>
         <?php foreach ($muat_rows as $m): ?>
           <tr>
-            <td data-label="Tanggal &amp; Shift" class="text-nowrap">
+            <td data-label="Tanggal &amp; shift" class="text-nowrap">
               <div><?= e($m['tanggal_fmt']) ?></div>
-              <span class="badge <?= $m['shift'] === 'NIGHT' ? 'bg-indigo-lt' : 'bg-amber-lt' ?> mt-1"><?= e($m['shift_label']) ?></span>
+              <span class="badge lp-badge-netral mt-1"><?= e($m['shift_label']) ?></span>
             </td>
             <td data-label="Kompartemen"><?= e($m['kompartemen_nama']) ?></td>
             <td data-label="Muat" class="num fw-semibold"><?= e($m['muat_fmt']) ?> Ton</td>

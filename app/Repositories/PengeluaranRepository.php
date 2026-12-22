@@ -9,6 +9,14 @@ use PDO;
 
 class PengeluaranRepository
 {
+    public function lockJenisId(int $id): ?int
+    {
+        $stmt = Database::getConnection()->prepare("SELECT jenis_pupuk_id FROM pengeluaran WHERE id = ? FOR UPDATE");
+        $stmt->execute([$id]);
+        $jenisId = $stmt->fetchColumn();
+        return $jenisId === false ? null : (int) $jenisId;
+    }
+
     public function findById(int $id): ?array
     {
         $pdo = Database::getConnection();
@@ -207,22 +215,6 @@ class PengeluaranRepository
         $stmt = $pdo->prepare($sql);
         $stmt->bindValue(1, $limit, PDO::PARAM_INT);
         $stmt->execute();
-        return $stmt->fetchAll() ?: [];
-    }
-
-    public function getDailyTrend(int $days = 30): array
-    {
-        $pdo = Database::getConnection();
-        $startDate = date('Y-m-d', strtotime("-{$days} days"));
-
-        $sql = "SELECT p.tanggal, p.jenis_pupuk_id, SUM(p.jumlah) AS total
-                FROM pengeluaran p
-                WHERE p.tanggal >= ?
-                GROUP BY p.tanggal, p.jenis_pupuk_id
-                ORDER BY p.tanggal ASC";
-
-        $stmt = $pdo->prepare($sql);
-        $stmt->execute([$startDate]);
         return $stmt->fetchAll() ?: [];
     }
 

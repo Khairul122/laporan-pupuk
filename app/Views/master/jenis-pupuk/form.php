@@ -1,5 +1,4 @@
 <?php
-/** Kontrak §3.7 form jenis pupuk. $item: id, kode, nama, satuan_id, stok_minimum, warna, keterangan, is_active. */
 $form_title = $mode === 'edit' ? 'Ubah jenis pupuk' : 'Tambah jenis pupuk';
 $form_icon = 'ti ti-flask';
 $back_url = url('/master/jenis-pupuk');
@@ -20,9 +19,9 @@ $v_warna = (string) old('warna', ($item['warna'] ?? '') !== '' ? $item['warna'] 
 <div class="col-12 col-md-4">
   <label class="form-label" for="satuan_id">Satuan <span class="req" aria-hidden="true">*</span></label>
   <select id="satuan_id" name="satuan_id" class="form-select<?= $inv('satuan_id') ?>" required<?= $aria('satuan_id') ?>>
-    <option value="">— Pilih —</option>
+    <option value="">Pilih</option>
     <?php foreach ($opsi_satuan as $o): ?>
-      <option value="<?= (int) $o['id'] ?>"<?= $v_satuan === (int) $o['id'] ? ' selected' : '' ?>><?= e($o['kode'] . ' — ' . $o['nama']) ?></option>
+      <option value="<?= (int) $o['id'] ?>"<?= $v_satuan === (int) $o['id'] ? ' selected' : '' ?>><?= e($o['kode'] . ' - ' . $o['nama']) ?></option>
     <?php endforeach; ?>
   </select>
   <?= $ferr('satuan_id') ?>

@@ -43,9 +43,6 @@ class JenisPupukRepository
         return $row ?: null;
     }
 
-    /**
-     * Kunci baris jenis pupuk untuk update / transaksi stok (BR-03).
-     */
     public function lockForUpdate(int $id): ?array
     {
         $pdo = Database::getConnection();
@@ -55,9 +52,6 @@ class JenisPupukRepository
         return $row ?: null;
     }
 
-    /**
-     * Kunci dua baris urut id naik untuk mencegah deadlock (BR-03).
-     */
     public function lockTwoForUpdate(int $id1, int $id2): void
     {
         $ids = [$id1, $id2];

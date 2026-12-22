@@ -39,6 +39,14 @@ enum KategoriPengeluaran: string
         ];
     }
 
+    public static function opsiHarian(): array
+    {
+        return array_map(
+            fn (self $k): array => ['value' => $k->value, 'label' => $k->label()],
+            [self::PindahStokTruk, self::MitraBisnis, self::Promosi]
+        );
+    }
+
     public static function isAllowedForJenis(string $kategori, string $kodeJenis): bool
     {
         $kode = strtoupper(trim($kodeJenis));

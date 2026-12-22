@@ -27,11 +27,11 @@ class JenisPupukController extends Controller
     public function index(Request $request): Response
     {
         return $this->view('master.jenis-pupuk.index', [
-            'page_title'  => 'Master Jenis Pupuk',
+            'page_title'  => 'Jenis pupuk',
             'breadcrumbs' => [
                 ['label' => 'Dashboard', 'url' => url('/dashboard')],
-                ['label' => 'Master Data', 'url' => url('/master/jenis-pupuk')],
-                ['label' => 'Jenis Pupuk', 'url' => null],
+                ['label' => 'Master data', 'url' => url('/master/jenis-pupuk')],
+                ['label' => 'Jenis pupuk', 'url' => null],
             ],
             'rows'        => $this->service->getJenisPupukRows(),
             'resource'    => 'jenis-pupuk',
@@ -45,10 +45,10 @@ class JenisPupukController extends Controller
         }, $this->satuanRepo->all());
 
         return $this->view('master.jenis-pupuk.form', [
-            'page_title'   => 'Tambah Jenis Pupuk',
+            'page_title'   => 'Tambah jenis pupuk',
             'breadcrumbs'  => [
                 ['label' => 'Dashboard', 'url' => url('/dashboard')],
-                ['label' => 'Master Data', 'url' => url('/master/jenis-pupuk')],
+                ['label' => 'Master data', 'url' => url('/master/jenis-pupuk')],
                 ['label' => 'Tambah', 'url' => null],
             ],
             'mode'         => 'create',
@@ -104,10 +104,10 @@ class JenisPupukController extends Controller
         }, $this->satuanRepo->all());
 
         return $this->view('master.jenis-pupuk.form', [
-            'page_title'   => 'Edit Jenis Pupuk',
+            'page_title'   => 'Ubah jenis pupuk',
             'breadcrumbs'  => [
                 ['label' => 'Dashboard', 'url' => url('/dashboard')],
-                ['label' => 'Master Data', 'url' => url('/master/jenis-pupuk')],
+                ['label' => 'Master data', 'url' => url('/master/jenis-pupuk')],
                 ['label' => 'Edit', 'url' => null],
             ],
             'mode'         => 'edit',

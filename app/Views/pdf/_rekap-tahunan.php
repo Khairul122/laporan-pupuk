@@ -1,4 +1,3 @@
-<?php /** Rekap tahunan per bulan × jenis. $rekap_tahunan{jenis, baris, total}. */ ?>
 <h3>A. Rekap Pengeluaran per Bulan</h3>
 <table class="data" repeat_header="1">
   <thead>

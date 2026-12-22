@@ -35,7 +35,7 @@ class AuthController extends Controller
         ];
 
         return $this->view('auth.login', [
-            'page_title'   => 'Login - Masuk ke Sistem',
+            'page_title'   => 'Masuk',
             'old_username' => (string) old('username', ''),
             'locked_until' => $lockedUntil,
             'instansi'     => $instansi,
@@ -62,7 +62,6 @@ class AuthController extends Controller
             return $this->redirect(url('/profil/password'));
         }
 
-        $this->flash('success', "Selamat datang, {$user['nama']}!");
         return $this->redirect(url('/dashboard'));
     }
 

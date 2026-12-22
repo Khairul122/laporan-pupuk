@@ -24,10 +24,10 @@ class SatuanController extends Controller
     public function index(Request $request): Response
     {
         return $this->view('master.satuan.index', [
-            'page_title'  => 'Master Satuan',
+            'page_title'  => 'Satuan',
             'breadcrumbs' => [
                 ['label' => 'Dashboard', 'url' => url('/dashboard')],
-                ['label' => 'Master Data', 'url' => url('/master/jenis-pupuk')],
+                ['label' => 'Master data', 'url' => url('/master/jenis-pupuk')],
                 ['label' => 'Satuan', 'url' => null],
             ],
             'rows'        => $this->service->getSatuanRows(),
@@ -38,10 +38,10 @@ class SatuanController extends Controller
     public function create(Request $request): Response
     {
         return $this->view('master.satuan.form', [
-            'page_title'  => 'Tambah Satuan',
+            'page_title'  => 'Tambah satuan',
             'breadcrumbs' => [
                 ['label' => 'Dashboard', 'url' => url('/dashboard')],
-                ['label' => 'Master Data', 'url' => url('/master/jenis-pupuk')],
+                ['label' => 'Master data', 'url' => url('/master/jenis-pupuk')],
                 ['label' => 'Satuan', 'url' => url('/master/satuan')],
                 ['label' => 'Tambah', 'url' => null],
             ],
@@ -78,10 +78,10 @@ class SatuanController extends Controller
         }
 
         return $this->view('master.satuan.form', [
-            'page_title'  => 'Edit Satuan',
+            'page_title'  => 'Ubah satuan',
             'breadcrumbs' => [
                 ['label' => 'Dashboard', 'url' => url('/dashboard')],
-                ['label' => 'Master Data', 'url' => url('/master/jenis-pupuk')],
+                ['label' => 'Master data', 'url' => url('/master/jenis-pupuk')],
                 ['label' => 'Satuan', 'url' => url('/master/satuan')],
                 ['label' => 'Edit', 'url' => null],
             ],

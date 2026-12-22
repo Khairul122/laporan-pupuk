@@ -11,11 +11,11 @@ use InvalidArgumentException;
 class Periode
 {
     private JenisLaporan $jenis;
-    private string $mulai;   // Y-m-d
-    private string $selesai; // Y-m-d
-    private string $label;   // Mis. "Tanggal 27 November 2026" atau "Bulan November 2026"
-    private int $bulan;      // 1-12
-    private int $tahun;      // YYYY
+    private string $mulai;
+    private string $selesai;
+    private string $label;
+    private int $bulan;
+    private int $tahun;
 
     public function __construct(JenisLaporan $jenis, string $mulai, string $selesai, string $label, int $bulan, int $tahun)
     {
@@ -47,7 +47,6 @@ class Periode
 
     public static function bulanan(string $bulanTahun): self
     {
-        // Format YYYY-MM
         if (!preg_match('/^(\d{4})-(\d{2})$/', $bulanTahun, $matches)) {
             throw new InvalidArgumentException("Format bulan harus YYYY-MM (diterima: $bulanTahun)");
         }

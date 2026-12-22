@@ -9,6 +9,12 @@ use PDO;
 
 class LokasiRepository
 {
+    public static function kunci(string $nama): string
+    {
+        $nama = preg_replace(['/^GUDANG/', '/\s2$/'], ['GD', ' II'], strtoupper(trim($nama)));
+        return (string) preg_replace('/[^A-Z0-9]/', '', (string) $nama);
+    }
+
     public function all(): array
     {
         $pdo = Database::getConnection();

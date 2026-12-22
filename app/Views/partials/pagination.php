@@ -1,5 +1,4 @@
 <?php
-/** Paginasi dari $pagination {page, per_page, total, last_page, base_url}. base_url sudah membawa query filter. */
 $pg = $pagination ?? null;
 if ($pg && (int) $pg['total'] > 0):
     $pg_page = (int) $pg['page'];

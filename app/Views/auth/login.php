@@ -1,44 +1,24 @@
 <?php
-/** Kontrak §3.1: $app_name, $flash, $errors, $csrf_field, $old_username, $locked_until, $instansi{nama, logo_url}. */
 $locked = !empty($locked_until);
 ?>
 <main class="lp-auth">
-  <div class="card card-md lp-auth-card">
-    <div class="card-body p-4 p-sm-5">
-      <div class="text-center mb-4">
-        <?php if (!empty($instansi['logo_url'])): ?>
-          <img src="<?= e($instansi['logo_url']) ?>" alt="Logo <?= e($instansi['nama']) ?>" class="lp-auth-logo mb-2">
-        <?php else: ?>
-          <span class="lp-brand-mark mx-auto mb-3" style="width:52px;height:52px" aria-hidden="true"><i class="ti ti-plant-2" style="font-size:1.65rem"></i></span>
-        <?php endif; ?>
-        <h1 class="h2 mb-1">Masuk</h1>
-        <p class="text-secondary mb-0"><?= e($app_name) ?></p>
+  <div class="lp-auth-kotak">
+    <div class="lp-auth-merek">
+      <img src="<?= e(asset('img/pabrik-pim.jpg')) ?>" alt="Menara urea dan gudang pupuk di pabrik Pupuk Iskandar Muda" class="lp-auth-foto" width="1428" height="960">
+      <div class="lp-auth-judul">
+        <img src="<?= e(!empty($instansi['logo_url']) ? $instansi['logo_url'] : asset('img/logo-pim.jpg')) ?>" alt="Logo <?= e($instansi['nama'] ?? 'Pupuk Iskandar Muda') ?>" class="lp-auth-logo">
+        <h1><?= e($app_name) ?></h1>
       </div>
-
+      <p>Catat pengeluaran, pantau stok dan muatan kapal, lalu cetak Daily Stock</p>
+    </div>
+    <div class="lp-auth-isi">
+      <h2 class="h1 mb-1">Masuk</h2>
+      <p class="text-secondary mb-4">Gunakan akun dari admin</p>
       <?php require __DIR__ . '/../partials/flash.php'; ?>
       <?php require __DIR__ . '/../partials/form-errors.php'; ?>
 
       <?php if ($locked): ?>
-        <div class="modal modal-blur fade lp-dialog" id="modal-login-locked" tabindex="-1"
-             role="alertdialog" aria-labelledby="modal-login-locked-title"
-             aria-hidden="true" data-auto-modal="true">
-          <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
-            <div class="modal-content">
-              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
-              <div class="modal-status bg-warning"></div>
-              <div class="modal-body text-center py-4">
-                <div class="lp-dialog-icon bg-warning-lt mx-auto mb-3">
-                  <i class="ti ti-lock" aria-hidden="true"></i>
-                </div>
-                <h3 class="mb-2" id="modal-login-locked-title">Akun terkunci sementara</h3>
-                <div class="text-secondary">Terlalu banyak percobaan masuk. Coba lagi pukul <strong><?= e($locked_until) ?></strong>.</div>
-              </div>
-              <div class="modal-footer">
-                <button type="button" class="btn btn-warning w-100" data-bs-dismiss="modal">Mengerti</button>
-              </div>
-            </div>
-          </div>
-        </div>
+        <div class="alert alert-warning" role="alert"><i class="ti ti-lock me-2" aria-hidden="true"></i><div>Akun terkunci sementara karena terlalu banyak percobaan masuk. Coba lagi pukul <strong><?= e($locked_until) ?></strong>.</div></div>
       <?php endif; ?>
 
       <form method="post" action="<?= e(url('/login')) ?>" autocomplete="on" novalidate data-once>
@@ -69,7 +49,7 @@ $locked = !empty($locked_until);
           <?php $field = 'password'; require __DIR__ . '/../partials/field-error.php'; ?>
         </div>
         <button type="submit" class="btn btn-primary w-100 btn-lg mt-2"<?= $locked ? ' disabled' : '' ?>>
-          <i class="ti ti-login-2 me-1" aria-hidden="true"></i>Masuk
+          Masuk
         </button>
       </form>
     </div>

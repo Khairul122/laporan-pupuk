@@ -1,9 +1,3 @@
-<?php
-/**
- * Template PDF Daily Stock v2 — A4 Portrait 1 halaman identik docs/format-laporan-contoh.pdf.
- * Kontrak §3.7: $kop, $npk_blok, $h2o2_blok, $rincian_kegiatan, $loading_kapal, $sertakan_ttd, $ttd, $laporan.
- */
-?>
 <!doctype html>
 <html lang="id">
 <head>

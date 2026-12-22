@@ -7,13 +7,13 @@ namespace App\Domain\Enum;
 enum Shift: string
 {
     case Day = 'DAY';
-    case Night = 'NIGHT';
+    case Swing = 'NIGHT';
 
     public function label(): string
     {
         return match ($this) {
             self::Day   => 'Day Shift',
-            self::Night => 'Night Shift',
+            self::Swing => 'Swing Shift',
         };
     }
 
@@ -21,7 +21,7 @@ enum Shift: string
     {
         return match ($this) {
             self::Day   => 'DAY SHIFT',
-            self::Night => 'NIGHT SHIFT',
+            self::Swing => 'SWING SHIFT',
         };
     }
 
@@ -29,7 +29,7 @@ enum Shift: string
     {
         return [
             ['value' => self::Day->value,   'label' => self::Day->label()],
-            ['value' => self::Night->value, 'label' => self::Night->label()],
+            ['value' => self::Swing->value, 'label' => self::Swing->label()],
         ];
     }
 

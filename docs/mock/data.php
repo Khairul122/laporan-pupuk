@@ -1,9 +1,4 @@
 <?php
-/**
- * UI-04 — data contoh sesuai kontrak TASKS.md §3, untuk menguji view tanpa backend.
- * Semua angka/tanggal di sini fiktif (contoh), bukan data produksi.
- * Query ?role=karyawan mengubah sudut pandang menjadi karyawan; ?kosong=1 mengosongkan data.
- */
 $role = ($_GET['role'] ?? 'admin') === 'karyawan' ? 'karyawan' : 'admin';
 $kosong = !empty($_GET['kosong']);
 $xss = '<script>alert(1)</script>';

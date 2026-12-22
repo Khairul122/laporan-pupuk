@@ -1,15 +1,15 @@
 <?php
-/** Kontrak §3.4 v2 (master/lokasi/index). */
 $base = '/master/' . $resource;
 ?>
 <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
-  <p class="text-secondary m-0 me-auto">Data yang sudah dipakai transaksi tidak bisa dihapus — nonaktifkan saja agar tidak muncul di form input.</p>
+  <p class="text-secondary m-0 me-auto">Data yang sudah dipakai transaksi tidak bisa dihapus, nonaktifkan saja agar tidak muncul di form input</p>
   <a href="<?= e(url($base . '/create')) ?>" class="btn btn-primary"><i class="ti ti-plus me-1" aria-hidden="true"></i>Tambah lokasi/blok</a>
 </div>
 <div class="card">
   <?php if ($rows): ?>
+  <div class="lp-alat"><?php $alat_target = '#tabel-lokasi'; $alat_label = 'Cari lokasi atau wilayah'; require __DIR__ . '/../../partials/cari-tabel.php'; ?></div>
   <div class="table-responsive">
-    <table class="table table-vcenter card-table table-hover table-mobile-cards">
+    <table class="table table-vcenter card-table table-hover table-mobile-cards" id="tabel-lokasi">
       <caption class="visually-hidden">Daftar lokasi/blok</caption>
       <thead>
         <tr>

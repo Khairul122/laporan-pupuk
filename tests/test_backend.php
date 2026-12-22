@@ -38,7 +38,6 @@ Env::load(BASE_PATH . '/config/.env');
 Env::set('DB_NAME', 'db_laporan_pupuk_test');
 date_default_timezone_set('Asia/Jakarta');
 
-// Siapkan ulang database tes terpisah (idempoten, tidak menyentuh db_laporan_pupuk)
 $dbHost = Env::get('DB_HOST', 'localhost');
 $dbPort = (int) Env::get('DB_PORT', '3306');
 $dbUser = Env::get('DB_USER', 'root');
@@ -63,7 +62,6 @@ assert($activeDb === 'db_laporan_pupuk_test', 'Koneksi tes harus mengarah ke db_
 
 echo "=== MEMULAI TEST BACKEND v2 LAPORAN PUPUK (DB: {$activeDb}) ===\n\n";
 
-// 1. Test ValueObject & Helpers v2 (CC-V2-03)
 echo "[1] Test ValueObject & Helpers v2...\n";
 $j1 = Jumlah::from('1.250,5');
 assert($j1->getRaw() === '1250.50');
@@ -77,7 +75,6 @@ assert(hari_indo('2026-11-24', true) === 'SELASA');
 assert(shift_label('DAY', true) === 'DAY SHIFT');
 echo "    -> ValueObject & Helpers v2: LULUS!\n";
 
-// 2. Test Login Admin Default
 echo "[2] Test Login Admin...\n";
 $authService = new AuthService();
 $adminUser = $authService->attempt('admin', 'Admin#2026', '127.0.0.1');
@@ -85,7 +82,6 @@ assert($adminUser['username'] === 'admin');
 assert(Auth::check() === true && Auth::isAdmin() === true);
 echo "    -> Login admin berhasil: {$adminUser['nama']}\n";
 
-// 3. Test Seed 24 Nov 2026 & Daily Stock Report (CC-V2-02, CC-V2-11)
 echo "[3] Test Seed 24 Nov 2026 & Daily Stock Exact Match...\n";
 $stokService = new StokService();
 $stokJsonNpk = $stokService->getSisaJson(1);
@@ -124,7 +120,6 @@ file_put_contents($contohDir . '/contoh-daily-stock-24nov2026.pdf', $dailyPdf);
 assert(strlen($dailyPdf) > 1000);
 echo "    -> Daily Stock 24 Nov 2026 exact match & PDF generated (" . strlen($dailyPdf) . " bytes): LULUS!\n";
 
-// 4. Test Kompartemen, Shift, Kategori BR-17 & BR-21 (CC-V2-06, CC-V2-07)
 echo "[4] Test Kompartemen, Shift, & Validasi BR-17/BR-21...\n";
 $pengeluaranService = new PengeluaranService();
 $stokMasukService = new StokMasukService();
@@ -134,7 +129,6 @@ $stokRepo = new StokRepository();
 $rmsKomp = $kompRepo->findByKode(1, 'RMS');
 assert($rmsKomp !== null);
 
-// Coba pengeluaran dari RMS (saldo 0) -> harus ditolak StokTidakCukupException (BR-17)
 try {
     $pengeluaranService->create([
         'tanggal'              => date('Y-m-d'),
@@ -153,7 +147,6 @@ try {
     echo "    - [LULUS] Pengeluaran dari kompartemen RMS (0,00 Ton) ditolak (BR-17)\n";
 }
 
-// Coba kategori kapal pada H2O2 -> harus ditolak ValidationException (BR-21)
 try {
     $pengeluaranService->create([
         'tanggal'              => date('Y-m-d'),
@@ -171,7 +164,6 @@ try {
     echo "    - [LULUS] Kategori PINDAH_STOK_TRUK untuk H2O2 ditolak (BR-21)\n";
 }
 
-// Tambah stok masuk ke RMS 100 Ton lalu keluarkan 20 Ton -> sisa RMS 80 Ton
 $smRmsId = $stokMasukService->create([
     'tanggal'        => date('Y-m-d'),
     'shift'          => 'NIGHT',
@@ -203,7 +195,6 @@ try {
     echo "    - [LULUS] Hapus stok masuk RMS terpakai ditolak (BR-04/BR-17)\n";
 }
 
-// 5. Test Loading Kapal & Auto FINISHED (CC-V2-08, BR-19)
 echo "[5] Test Loading Kapal (BR-19)...\n";
 $kapalService = new LoadingKapalService();
 try {
@@ -247,7 +238,6 @@ try {
 assert(LoadingKapalPolicy::canEditMuat(['id' => 2, 'role' => 'karyawan'], ['created_by' => 2, 'created_at' => date('Y-m-d H:i:s')]) === true);
 assert(LoadingKapalPolicy::canEditMuat(['id' => 2, 'role' => 'karyawan'], ['created_by' => 3, 'created_at' => date('Y-m-d H:i:s')]) === false);
 
-// 6. Test Akumulasi Awal, Dashboard v2, Export 3 Sheet (CC-V2-09, CC-V2-10)
 echo "[6] Test Akumulasi Awal, Dashboard v2, & Export 3 Sheet...\n";
 $akumService = new AkumulasiAwalService();
 $akumData = $akumService->getPageData(2026);
@@ -268,7 +258,6 @@ $exportFile = $contohDir . '/contoh-pengeluaran.xlsx';
 assert(file_exists($exportFile) && filesize($exportFile) > 1000);
 echo "    -> Akumulasi, Dashboard v2, & Export 3 Sheet: LULUS!\n";
 
-// 7. Test ErrorHandler (StokTidakCukupException -> 302 + flash + old, 403, 404)
 echo "[7] Test ErrorHandler...\n";
 $_POST = ['jumlah' => '999', 'keperluan' => 'Uji form'];
 $_SERVER['HTTP_REFERER'] = 'http://localhost/laporan-pupuk/pengeluaran/create';

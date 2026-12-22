@@ -28,7 +28,6 @@ class PengaturanController extends Controller
         $prefix = !empty($item['prefix_nomor']) ? $item['prefix_nomor'] : 'LAP-PUPUK';
         $contohNomor = "001/{$prefix}/B/" . bulan_romawi((int) date('n')) . '/' . date('Y');
 
-        // Cek kelengkapan
         $isLengkap = !empty($item['nama_instansi']) &&
                      $item['nama_instansi'] !== '(Isi Nama Instansi)' &&
                      !empty($item['alamat']) &&
@@ -36,7 +35,7 @@ class PengaturanController extends Controller
                      !empty($item['mengetahui_nama']);
 
         return $this->view('pengaturan.index', [
-            'page_title'     => 'Pengaturan Kop & Laporan',
+            'page_title'     => 'Kop dan laporan',
             'breadcrumbs'    => [
                 ['label' => 'Dashboard', 'url' => url('/dashboard')],
                 ['label' => 'Pengaturan', 'url' => null],

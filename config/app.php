@@ -28,7 +28,7 @@ return [
         'lock_minutes' => (int) Env::get('LOGIN_LOCK_MINUTES', '15'),
     ],
     'upload' => [
-        'max_size'      => 1024 * 1024, // 1 MB
+        'max_size'      => 1024 * 1024,
         'allowed_mimes' => ['image/png', 'image/jpeg'],
         'path'          => BASE_PATH . '/public/uploads/logo',
     ],

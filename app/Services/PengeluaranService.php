@@ -9,6 +9,7 @@ use App\Domain\Enum\KategoriPengeluaran;
 use App\Domain\Enum\Shift;
 use App\Domain\Exception\AksesDitolakException;
 use App\Domain\Exception\NotFoundException;
+use App\Domain\Exception\StokTidakCukupException;
 use App\Domain\Exception\ValidationException;
 use App\Domain\Policy\PengeluaranPolicy;
 use App\Domain\ValueObject\Jumlah;
@@ -58,7 +59,6 @@ class PengeluaranService
             $normJumlah = Jumlah::from($data['jumlah'])->getRaw();
             $jenisId = (int) $data['jenis_pupuk_id'];
 
-            // BR-03: Kunci baris jenis pupuk
             $jenis = $this->jenisRepo->lockForUpdate($jenisId);
             if (!$jenis || !(bool) $jenis['is_active']) {
                 throw new ValidationException(['jenis_pupuk_id' => ['Jenis pupuk tidak valid atau sudah nonaktif.']]);
@@ -67,7 +67,6 @@ class PengeluaranService
             $kompId = $this->resolveKompartemenId($jenisId, isset($data['kompartemen_id']) ? (int) $data['kompartemen_id'] : 0);
             $kategori = $this->resolveAndValidateKategori($data['kategori_pengeluaran'] ?? null, (string) $jenis['kode']);
 
-            // BR-17: Cek kecukupan stok per kompartemen
             $this->stokService->assertKompartemenCukup($kompId, $normJumlah);
 
             $data['shift'] = Shift::fromInput($data['shift'] ?? 'DAY')->value;
@@ -87,9 +86,36 @@ class PengeluaranService
         });
     }
 
+    public function createMany(array $rows, array $authUser): int
+    {
+        return Database::transaction(function () use ($rows, $authUser) {
+            $jenisIds = array_unique(array_map(fn (array $r): int => (int) $r['jenis_pupuk_id'], $rows));
+            sort($jenisIds);
+            foreach ($jenisIds as $jenisId) {
+                $this->jenisRepo->lockForUpdate($jenisId);
+            }
+
+            foreach ($rows as $i => $row) {
+                try {
+                    $this->create($row, $authUser);
+                } catch (StokTidakCukupException $e) {
+                    throw new ValidationException(["baris-{$i}-jumlah" => ['Baris ' . ($i + 1) . ': ' . $e->getMessage()]]);
+                } catch (ValidationException $e) {
+                    $pesan = array_values($e->getErrors())[0][0] ?? $e->getMessage();
+                    throw new ValidationException(["baris-{$i}-lokasi" => ['Baris ' . ($i + 1) . ': ' . $pesan]]);
+                }
+            }
+
+            return count($rows);
+        });
+    }
+
     public function update(int $id, array $data, array $authUser): void
     {
         Database::transaction(function () use ($id, $data, $authUser) {
+            $newJenisId = (int) $data['jenis_pupuk_id'];
+            $this->jenisRepo->lockTwoForUpdate($this->pengeluaranRepo->lockJenisId($id) ?? $newJenisId, $newJenisId);
+
             $old = $this->pengeluaranRepo->findById($id);
             if (!$old) {
                 throw new NotFoundException('Data pengeluaran tidak ditemukan.');
@@ -109,18 +135,10 @@ class PengeluaranService
             }
 
             $normJumlah = Jumlah::from($data['jumlah'])->getRaw();
-            $oldJenisId = (int) $old['jenis_pupuk_id'];
-            $newJenisId = (int) $data['jenis_pupuk_id'];
             $oldKompId = (int) $old['kompartemen_id'];
             $oldJumlah = (string) $old['jumlah'];
 
-            if ($oldJenisId === $newJenisId) {
-                $jenis = $this->jenisRepo->lockForUpdate($newJenisId);
-            } else {
-                $this->jenisRepo->lockTwoForUpdate($oldJenisId, $newJenisId);
-                $jenis = $this->jenisRepo->findById($newJenisId);
-            }
-
+            $jenis = $this->jenisRepo->findById($newJenisId);
             if (!$jenis || !(bool) $jenis['is_active']) {
                 throw new ValidationException(['jenis_pupuk_id' => ['Jenis pupuk baru tidak valid atau nonaktif.']]);
             }

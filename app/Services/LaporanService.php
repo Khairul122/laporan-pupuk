@@ -59,7 +59,6 @@ class LaporanService
         $mulai = $periode->getMulai();
         $selesai = $periode->getSelesai();
 
-        // 1. Kop
         $logoFile = null;
         if (!empty($pengaturan['logo_path'])) {
             $absPath = BASE_PATH . '/public/' . ltrim($pengaturan['logo_path'], '/');
@@ -78,11 +77,15 @@ class LaporanService
             'logo_file'     => $logoFile,
         ];
 
-        // 2. Data Rincian Pengeluaran
         $rawPengeluaran = $this->pengeluaranRepo->getAllForExport([
             'mulai'   => $mulai,
             'selesai' => $selesai,
         ]);
+        $muatKapal = $this->muatRepo->getForRincian($mulai, $selesai);
+        if ($muatKapal !== []) {
+            $rawPengeluaran = array_merge($rawPengeluaran, $muatKapal);
+            usort($rawPengeluaran, static fn (array $a, array $b): int => [$a['tanggal'], $a['shift']] <=> [$b['tanggal'], $b['shift']]);
+        }
 
         $rincian = [];
         $no = 1;
@@ -100,10 +103,9 @@ class LaporanService
             ];
         }
 
-        // 3. Rekap Stok per Jenis Pupuk (BR-13)
         $allJenis = $this->jenisRepo->all();
         $masukPeriode = $this->masukRepo->sumByJenisBetween($mulai, $selesai);
-        $keluarPeriode = $this->pengeluaranRepo->sumByJenisBetween($mulai, $selesai);
+        $keluarPeriode = $this->stokRepo->sumKeluarByJenisBetween($mulai, $selesai);
 
         $rekap = [];
         $ringkasanPenerbitan = [];
@@ -134,13 +136,11 @@ class LaporanService
             ];
         }
 
-        // 4. Rekap Tahunan per Bulan x Jenis (hanya bila tahunan)
         $rekapTahunan = null;
         if ($jenis === JenisLaporan::Tahunan) {
             $rekapTahunan = $this->buildRekapTahunan($periode->getTahun(), $allJenis);
         }
 
-        // 5. Hitung hash isi laporan untuk nomor & revisi
         $dataForHash = [
             'jenis'         => $jenis->value,
             'mulai'         => $mulai,
@@ -150,10 +150,8 @@ class LaporanService
         ];
         $dataHash = hash('sha256', json_encode($dataForHash, JSON_UNESCAPED_UNICODE));
 
-        // Terbitkan nomor laporan otomatis
         $penerbitan = $this->nomorService->terbitkan($jenis, $periode, $dataHash, $ringkasanPenerbitan, $userId);
 
-        // 6. Header Laporan
         $laporan = [
             'jenis'            => $jenis->value,
             'judul'            => $jenis->judul(),
@@ -162,7 +160,6 @@ class LaporanService
             'dicetak_pada_fmt' => tanggal_indo(date('Y-m-d')),
         ];
 
-        // 7. Tanda Tangan (SPEC 4.8 & Keputusan user: Diketahui kiri, Dibuat kanan)
         $ttd = [
             'kota'        => !empty($pengaturan['kota_laporan']) ? $pengaturan['kota_laporan'] : 'Jakarta',
             'tanggal_fmt' => tanggal_indo(date('Y-m-d')),
@@ -190,9 +187,6 @@ class LaporanService
         ];
     }
 
-    /**
-     * Bangun struktur data lengkap Laporan Daily Stock v2 sesuai Kontrak §3.7 & SPEC-V2.
-     */
     public function buildDailyStock(string $tanggal, string $shift = 'DAY', bool $sertakanTtd = false, ?int $userId = null): array
     {
         $userId = $userId ?? (int) Auth::id();
@@ -220,7 +214,6 @@ class LaporanService
             'subjudul_shift'  => hari_indo($tanggal, true) . ', ' . tanggal_indo_upper($tanggal) . ' - ' . shift_label($shift, true),
         ];
 
-        // Cari jenis NPK dan H2O2
         $npk = null;
         $h2o2 = null;
         foreach ($this->jenisRepo->all() as $j) {
@@ -233,7 +226,6 @@ class LaporanService
         $npkId = (int) ($npk['id'] ?? 1);
         $h2o2Id = (int) ($h2o2['id'] ?? 2);
 
-        // Blok NPK
         $npkKomp = $this->stokRepo->getSisaKompartemenMapSampai($npkId, $tanggal, $shift);
         $npkTrucking = $npkKomp['TRUCKING'] ?? '0.00';
         $npkCoversling = $npkKomp['COVERSLING'] ?? '0.00';
@@ -263,7 +255,6 @@ class LaporanService
             'total_keluar_fmt' => format_ton_laporan($npkTotalKeluar, '2dec', '-'),
         ];
 
-        // Blok H2O2
         $h2o2Komp = $this->stokRepo->getSisaKompartemenMapSampai($h2o2Id, $tanggal, $shift);
         $h2o2Ready = $h2o2Komp['READY'] ?? '0.00';
         $h2o2NotReady = $h2o2Komp['NOT_READY'] ?? '0.00';
@@ -285,7 +276,6 @@ class LaporanService
             'total_jual_fmt' => format_ton_laporan($h2o2TotalJual, '2dec', '-'),
         ];
 
-        // Rincian Kegiatan Lini I pada (tanggal, shift) - BR-22
         $stmtLok = $pdo->prepare("
             SELECT p.jenis_pupuk_id, l.nama, l.wilayah, l.urutan_tampil, SUM(p.jumlah) AS total
             FROM pengeluaran p
@@ -321,7 +311,6 @@ class LaporanService
             }
         }
 
-        // Loading Truck PDS/ Lokal (PINDAH_STOK_TRUK pada (tanggal, shift))
         $stmtTruk = $pdo->prepare("
             SELECT l.wilayah, COALESCE(SUM(p.jumlah_truk), 0) AS total_truk
             FROM pengeluaran p
@@ -359,7 +348,6 @@ class LaporanService
             ],
         ];
 
-        // Loading Kapal pada tanggal T
         $kapalList = $this->kapalRepo->findForDailyReport($tanggal);
         $kapalRows = [];
         $dermagaTitle = (string) ($pengaturan['dermaga_default'] ?? 'DERMAGA TUKS II PIM');
@@ -457,22 +445,11 @@ class LaporanService
 
     private function buildRekapTahunan(int $tahun, array $allJenis): array
     {
-        $pdo = Database::getConnection();
-
-        $sql = "SELECT MONTH(tanggal) AS bln, jenis_pupuk_id, SUM(jumlah) AS total
-                FROM pengeluaran
-                WHERE YEAR(tanggal) = ?
-                GROUP BY MONTH(tanggal), jenis_pupuk_id";
-
-        $stmt = $pdo->prepare($sql);
-        $stmt->execute([$tahun]);
-        $rows = $stmt->fetchAll() ?: [];
-
         $matrix = [];
-        foreach ($rows as $r) {
-            $m = (int) $r['bln'];
+        foreach ($this->stokRepo->getKeluarHarian("{$tahun}-01-01", "{$tahun}-12-31") as $r) {
+            $m = (int) substr((string) $r['tanggal'], 5, 2);
             $jid = (int) $r['jenis_pupuk_id'];
-            $matrix[$m][$jid] = (string) $r['total'];
+            $matrix[$m][$jid] = bcadd($matrix[$m][$jid] ?? '0.00', (string) $r['total'], 2);
         }
 
         $namaBulan = [

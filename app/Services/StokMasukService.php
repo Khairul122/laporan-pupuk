@@ -54,24 +54,19 @@ class StokMasukService
     public function update(int $id, array $data, int $userId): void
     {
         Database::transaction(function () use ($id, $data, $userId) {
+            $newJenisId = (int) $data['jenis_pupuk_id'];
+            $this->jenisRepo->lockTwoForUpdate($this->masukRepo->lockJenisId($id) ?? $newJenisId, $newJenisId);
+
             $old = $this->masukRepo->findById($id);
             if (!$old) {
                 throw new ValidationException(['stok_masuk' => ['Data stok masuk tidak ditemukan.']]);
             }
 
-            $oldJenisId = (int) $old['jenis_pupuk_id'];
-            $newJenisId = (int) $data['jenis_pupuk_id'];
             $oldKompId = (int) $old['kompartemen_id'];
             $newKompId = $this->resolveKompartemenId($newJenisId, isset($data['kompartemen_id']) ? (int) $data['kompartemen_id'] : $oldKompId);
 
             $oldJumlah = (string) $old['jumlah'];
             $newJumlah = Jumlah::from($data['jumlah'])->getRaw();
-
-            if ($oldJenisId === $newJenisId) {
-                $this->jenisRepo->lockForUpdate($newJenisId);
-            } else {
-                $this->jenisRepo->lockTwoForUpdate($oldJenisId, $newJenisId);
-            }
 
             if ($oldKompId === $newKompId) {
                 $sisaKomp = $this->stokRepo->getSisaKompartemen($newKompId);
@@ -99,16 +94,16 @@ class StokMasukService
     public function delete(int $id): void
     {
         Database::transaction(function () use ($id) {
+            $this->jenisRepo->lockForUpdate($this->masukRepo->lockJenisId($id) ?? 0);
+
             $old = $this->masukRepo->findById($id);
             if (!$old) {
                 throw new ValidationException(['stok_masuk' => ['Data tidak ditemukan.']]);
             }
 
-            $jenisId = (int) $old['jenis_pupuk_id'];
             $kompId = (int) $old['kompartemen_id'];
             $jumlah = (string) $old['jumlah'];
 
-            $this->jenisRepo->lockForUpdate($jenisId);
             $sisaKomp = $this->stokRepo->getSisaKompartemen($kompId);
             $sisaSetelahHapus = bcsub($sisaKomp, $jumlah, 2);
 

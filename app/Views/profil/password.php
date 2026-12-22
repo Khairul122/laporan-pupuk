@@ -1,5 +1,4 @@
 <?php
-/** Kontrak §3.11 (password). $wajib_ganti → alert + menu disembunyikan (layout membaca $wajib_ganti). */
 require __DIR__ . '/../partials/form-helpers.php';
 $pw_fields = [
     'password_lama' => ['Password lama', 'current-password'],
@@ -20,7 +19,7 @@ $pw_fields = [
     <?php require __DIR__ . '/../partials/form-errors.php'; ?>
     <form method="post" action="<?= e(url('/profil/password')) ?>" class="card" novalidate data-once>
       <?= $csrf_field ?>
-      <div class="card-header"><h2 class="card-title"><i class="ti ti-key" aria-hidden="true"></i>Ganti password</h2></div>
+      <div class="card-header"><h2 class="card-title">Ganti password</h2></div>
       <div class="card-body">
         <?php foreach ($pw_fields as $pw_name => [$pw_label, $pw_auto]): ?>
           <div class="mb-3">
@@ -39,7 +38,7 @@ $pw_fields = [
       </div>
       <div class="card-footer d-flex flex-wrap gap-2 justify-content-end">
         <?php if (!$wajib_ganti): ?><a href="<?= e(url('/profil')) ?>" class="btn">Batal</a><?php endif; ?>
-        <button type="submit" class="btn btn-primary"><i class="ti ti-device-floppy me-1" aria-hidden="true"></i>Simpan password</button>
+        <button type="submit" class="btn btn-primary">Simpan password</button>
       </div>
     </form>
   </div>

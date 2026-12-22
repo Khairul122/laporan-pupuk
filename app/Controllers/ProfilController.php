@@ -30,7 +30,7 @@ class ProfilController extends Controller
         $user = $this->userRepo->findById(Auth::id());
 
         return $this->view('profil.index', [
-            'page_title'  => 'Profil Saya',
+            'page_title'  => 'Profil saya',
             'breadcrumbs' => [
                 ['label' => 'Dashboard', 'url' => url('/dashboard')],
                 ['label' => 'Profil', 'url' => null],
@@ -84,11 +84,11 @@ class ProfilController extends Controller
         $wajibGanti = (bool) ($user['must_change_password'] ?? false);
 
         return $this->view('profil.password', [
-            'page_title'  => 'Ubah Password',
+            'page_title'  => 'Ganti password',
             'breadcrumbs' => [
                 ['label' => 'Dashboard', 'url' => url('/dashboard')],
                 ['label' => 'Profil', 'url' => url('/profil')],
-                ['label' => 'Ubah Password', 'url' => null],
+                ['label' => 'Ubah password', 'url' => null],
             ],
             'wajib_ganti' => $wajibGanti,
         ]);

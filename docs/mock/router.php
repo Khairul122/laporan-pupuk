@@ -1,15 +1,7 @@
 <?php
-/**
- * UI-04 — pratinjau view tanpa backend.
- * Jalankan dari root proyek:
- *   php -S 127.0.0.1:8091 -t public docs/mock/router.php
- * Buka http://127.0.0.1:8091/dashboard  (tambahkan ?role=karyawan, ?kosong=1, ?error=1, dst.)
- * Daftar halaman: http://127.0.0.1:8091/_mock
- * Helper di bawah meniru app/Core/helpers.php secukupnya; tidak dipakai di produksi.
- */
 $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
 if ($path !== '/' && is_file(__DIR__ . '/../../public' . $path)) {
-    return false; // aset statis
+    return false;
 }
 
 function e(?string $v): string { return htmlspecialchars((string) ($v ?? ''), ENT_QUOTES, 'UTF-8'); }

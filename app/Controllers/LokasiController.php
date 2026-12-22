@@ -27,11 +27,11 @@ class LokasiController extends Controller
     public function index(Request $request): Response
     {
         return $this->view('master.lokasi.index', [
-            'page_title'  => 'Master Lokasi / Blok',
+            'page_title'  => 'Lokasi / blok',
             'breadcrumbs' => [
                 ['label' => 'Dashboard', 'url' => url('/dashboard')],
-                ['label' => 'Master Data', 'url' => url('/master/jenis-pupuk')],
-                ['label' => 'Lokasi / Blok', 'url' => null],
+                ['label' => 'Master data', 'url' => url('/master/jenis-pupuk')],
+                ['label' => 'Lokasi / blok', 'url' => null],
             ],
             'rows'        => $this->service->getLokasiRows(),
             'resource'    => 'lokasi',
@@ -41,10 +41,10 @@ class LokasiController extends Controller
     public function create(Request $request): Response
     {
         return $this->view('master.lokasi.form', [
-            'page_title'  => 'Tambah Lokasi / Blok',
+            'page_title'  => 'Tambah lokasi / blok',
             'breadcrumbs' => [
                 ['label' => 'Dashboard', 'url' => url('/dashboard')],
-                ['label' => 'Master Data', 'url' => url('/master/jenis-pupuk')],
+                ['label' => 'Master data', 'url' => url('/master/jenis-pupuk')],
                 ['label' => 'Lokasi', 'url' => url('/master/lokasi')],
                 ['label' => 'Tambah', 'url' => null],
             ],
@@ -98,10 +98,10 @@ class LokasiController extends Controller
         }
 
         return $this->view('master.lokasi.form', [
-            'page_title'  => 'Edit Lokasi / Blok',
+            'page_title'  => 'Ubah lokasi / blok',
             'breadcrumbs' => [
                 ['label' => 'Dashboard', 'url' => url('/dashboard')],
-                ['label' => 'Master Data', 'url' => url('/master/jenis-pupuk')],
+                ['label' => 'Master data', 'url' => url('/master/jenis-pupuk')],
                 ['label' => 'Lokasi', 'url' => url('/master/lokasi')],
                 ['label' => 'Edit', 'url' => null],
             ],

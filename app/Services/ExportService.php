@@ -57,9 +57,6 @@ class ExportService
             'borders' => ['allBorders' => ['borderStyle' => Border::BORDER_THIN, 'color' => ['argb' => 'FFE2E8F0']]],
         ];
 
-        // ---------------------------------------------------------------
-        // SHEET 1: DATA PENGELUARAN
-        // ---------------------------------------------------------------
         $sheet1 = $spreadsheet->getActiveSheet();
         $sheet1->setTitle('Data Pengeluaran');
 
@@ -133,9 +130,6 @@ class ExportService
             $sheet1->getColumnDimension($col)->setAutoSize(true);
         }
 
-        // ---------------------------------------------------------------
-        // SHEET 2: RINGKASAN STOK & KOMPARTEMEN
-        // ---------------------------------------------------------------
         $sheet2 = $spreadsheet->createSheet();
         $sheet2->setTitle('Ringkasan Stok');
 
@@ -184,7 +178,6 @@ class ExportService
         $lastStokRow = max(6, $sRow - 1);
         $sheet2->getStyle("A6:I{$lastStokRow}")->applyFromArray($dataBorderStyle);
 
-        // Tabel Kompartemen di bawahnya
         $kStart = $lastStokRow + 3;
         $sheet2->setCellValue("A{$kStart}", 'RINCIAN STOK PER KOMPARTEMEN');
         $sheet2->getStyle("A{$kStart}")->getFont()->setBold(true)->setSize(11);
@@ -224,9 +217,6 @@ class ExportService
             $sheet2->getColumnDimension($col)->setAutoSize(true);
         }
 
-        // ---------------------------------------------------------------
-        // SHEET 3: LOADING KAPAL
-        // ---------------------------------------------------------------
         $sheet3 = $spreadsheet->createSheet();
         $sheet3->setTitle('Loading Kapal');
 
@@ -293,9 +283,6 @@ class ExportService
         return $spreadsheet;
     }
 
-    /**
-     * Generate dan stream download file .xlsx asli dengan PhpSpreadsheet.
-     */
     public function exportXlsx(array $filter = []): void
     {
         $spreadsheet = $this->buildSpreadsheet($filter);

@@ -1,30 +1,20 @@
-<?php
-/** Navbar atas (desktop). Butuh $auth_user, $stok_alert_count, $csrf_field, $hide_menu. */
-?>
-<header class="navbar navbar-expand-md d-none d-lg-flex d-print-none lp-topbar">
-  <div class="container-xl">
-    <div class="navbar-nav flex-row order-md-last align-items-center">
-      <?php if (!$hide_menu): ?>
-      <div class="nav-item me-2">
-        <a href="<?= e(url('/stok')) ?>" class="nav-link px-2 position-relative"
-           aria-label="<?= (int) $stok_alert_count > 0 ? e((int) $stok_alert_count . ' jenis pupuk di bawah stok minimum') : 'Stok aman' ?>"
-           title="Peringatan stok minimum">
-          <i class="ti ti-bell<?= (int) $stok_alert_count > 0 ? '-ringing' : '' ?> fs-2" aria-hidden="true"></i>
-          <?php if ((int) $stok_alert_count > 0): ?>
-            <span class="badge bg-red text-red-fg badge-pill position-absolute top-0 end-0"><?= (int) $stok_alert_count ?></span>
-          <?php endif; ?>
+<header class="lp-topbar d-print-none">
+  <a href="<?= e(url('/dashboard')) ?>" class="lp-pill lp-brand text-decoration-none">
+    <img src="<?= e(asset('img/logo-pim.jpg')) ?>" alt="" class="lp-brand-logo">
+    <span>Laporan Pupuk</span>
+  </a>
+  <div class="d-flex align-items-center gap-2">
+    <?php if (!$hide_menu): ?>
+      <div class="lp-pill">
+        <button type="button" class="lp-ikon d-none d-lg-grid" data-ganti-tema aria-label="Ganti mode terang atau gelap" title="Ganti mode terang atau gelap"><i class="ti ti-moon" aria-hidden="true"></i></button>
+        <button type="button" class="lp-ikon" data-bs-toggle="modal" data-bs-target="#modal-cari" aria-label="Cari menu atau data" title="Cari (Ctrl+K)"><i class="ti ti-search" aria-hidden="true"></i></button>
+        <a href="<?= e(url('/stok')) ?>" class="lp-ikon" title="Peringatan stok"
+           aria-label="<?= (int) $stok_alert_count > 0 ? e((int) $stok_alert_count . ' jenis pupuk di bawah stok minimum') : 'Stok aman' ?>">
+          <i class="ti ti-bell" aria-hidden="true"></i>
+          <?php if ((int) $stok_alert_count > 0): ?><span class="lp-ikon-tanda" aria-hidden="true"><?= (int) $stok_alert_count ?></span><?php endif; ?>
         </a>
       </div>
-      <?php endif; ?>
-      <?php $dropdown_id = 'user-menu-desktop'; require __DIR__ . '/user-menu.php'; ?>
-    </div>
-    <div class="collapse navbar-collapse">
-      <div class="text-secondary small">
-        <i class="ti ti-calendar me-1" aria-hidden="true"></i><span data-today></span>
-      </div>
-    </div>
+    <?php endif; ?>
+    <?php require __DIR__ . '/user-menu.php'; ?>
   </div>
 </header>
-<script>
-  (function(){var el=document.currentScript.previousElementSibling.querySelector('[data-today]');if(el){el.textContent=new Intl.DateTimeFormat('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'Asia/Jakarta'}).format(new Date());}})();
-</script>

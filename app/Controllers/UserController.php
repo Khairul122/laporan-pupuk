@@ -24,7 +24,7 @@ class UserController extends Controller
     public function index(Request $request): Response
     {
         return $this->view('users.index', [
-            'page_title'  => 'Manajemen Pengguna',
+            'page_title'  => 'Pengguna',
             'breadcrumbs' => [
                 ['label' => 'Dashboard', 'url' => url('/dashboard')],
                 ['label' => 'Pengguna', 'url' => null],
@@ -36,7 +36,7 @@ class UserController extends Controller
     public function create(Request $request): Response
     {
         return $this->view('users.form', [
-            'page_title'        => 'Tambah Pengguna',
+            'page_title'        => 'Tambah pengguna',
             'breadcrumbs'       => [
                 ['label' => 'Dashboard', 'url' => url('/dashboard')],
                 ['label' => 'Pengguna', 'url' => url('/users')],
@@ -97,7 +97,7 @@ class UserController extends Controller
         }
 
         return $this->view('users.form', [
-            'page_title'        => 'Edit Pengguna',
+            'page_title'        => 'Ubah pengguna',
             'breadcrumbs'       => [
                 ['label' => 'Dashboard', 'url' => url('/dashboard')],
                 ['label' => 'Pengguna', 'url' => url('/users')],

@@ -1,14 +1,13 @@
 <?php
-/** Kontrak §3.4 v2 (akumulasi/index). Input saldo awal tahunan per jenis pupuk & kategori + cutoff. */
 require __DIR__ . '/../partials/form-helpers.php';
-$opsi_shift = $opsi_shift ?? [['value' => 'DAY', 'label' => 'Day Shift'], ['value' => 'NIGHT', 'label' => 'Night Shift']];
+$opsi_shift = $opsi_shift ?? [['value' => 'DAY', 'label' => 'Day Shift'], ['value' => 'NIGHT', 'label' => 'Swing Shift']];
 $v_cutoff_tgl = (string) old('cutoff_tanggal', $cutoff_tanggal ?? '');
 $v_cutoff_shift = (string) old('cutoff_shift', $cutoff_shift ?? 'NIGHT');
 ?>
 <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
-  <p class="text-secondary m-0 me-auto">Saldo awal kumulatif tahunan sebelum transaksi sistem (untuk kolom Total Pengeluaran/Penjualan Periode pada laporan Daily Stock).</p>
+  <p class="text-secondary m-0 me-auto">Saldo awal kumulatif tahunan sebelum transaksi sistem (untuk kolom Total Pengeluaran/Penjualan Periode pada laporan Daily Stock)</p>
   <form method="get" action="<?= e(url('/akumulasi')) ?>" class="d-flex align-items-center gap-2">
-    <label class="form-label m-0 text-nowrap" for="f-tahun">Tahun:</label>
+    <label class="form-label m-0 text-nowrap" for="f-tahun">Tahun</label>
     <select id="f-tahun" name="tahun" class="form-select" style="width:auto" onchange="this.form.submit()">
       <?php foreach ($opsi_tahun as $t): ?>
         <option value="<?= (int) $t ?>"<?= (int) $tahun === (int) $t ? ' selected' : '' ?>><?= (int) $t ?></option>
@@ -23,7 +22,7 @@ $v_cutoff_shift = (string) old('cutoff_shift', $cutoff_shift ?? 'NIGHT');
   <?= $csrf_field ?>
   <input type="hidden" name="tahun" value="<?= (int) $tahun ?>">
   <div class="card-header">
-    <h2 class="card-title"><i class="ti ti-calendar-stats" aria-hidden="true"></i>Akumulasi Awal Tahun <?= (int) $tahun ?></h2>
+    <h2 class="card-title">Akumulasi awal tahun <?= (int) $tahun ?></h2>
   </div>
   <div class="card-body">
     <div class="row g-3 mb-4">
@@ -50,10 +49,10 @@ $v_cutoff_shift = (string) old('cutoff_shift', $cutoff_shift ?? 'NIGHT');
         <thead>
           <tr>
             <th scope="col">Produk</th>
-            <th scope="col">Kategori Pengeluaran / Penjualan</th>
-            <th scope="col" style="min-width:190px">Saldo Awal (Ton)</th>
-            <th scope="col" class="text-end">Transaksi Setelah Cut-off</th>
-            <th scope="col" class="text-end">Total Periode <?= (int) $tahun ?></th>
+            <th scope="col">Kategori pengeluaran / penjualan</th>
+            <th scope="col" style="min-width:190px">Saldo awal (Ton)</th>
+            <th scope="col" class="text-end">Transaksi setelah cut-off</th>
+            <th scope="col" class="text-end">Total periode <?= (int) $tahun ?></th>
           </tr>
         </thead>
         <tbody>
@@ -65,14 +64,14 @@ $v_cutoff_shift = (string) old('cutoff_shift', $cutoff_shift ?? 'NIGHT');
                 <span class="ms-1"><?= e($r['jenis_nama']) ?></span>
               </td>
               <td data-label="Kategori" class="fw-medium"><?= e($r['kategori_label']) ?></td>
-              <td data-label="Saldo Awal">
+              <td data-label="Saldo awal">
                 <input type="text" name="jumlah_awal[<?= e($fieldKey) ?>]" class="form-control text-end num"
                        inputmode="decimal" data-decimal autocomplete="off"
                        value="<?= e($r['jumlah_awal_fmt']) ?>"
                        aria-label="Saldo awal <?= e($r['jenis_kode'] . ' ' . $r['kategori_label']) ?>">
               </td>
-              <td data-label="Setelah Cut-off" class="num text-secondary"><?= e($r['transaksi_setelah_cutoff_fmt']) ?> Ton</td>
-              <td data-label="Total Periode" class="num fw-bold"><?= e($r['total_periode_fmt']) ?> Ton</td>
+              <td data-label="Setelah cut-off" class="num text-secondary"><?= e($r['transaksi_setelah_cutoff_fmt']) ?> Ton</td>
+              <td data-label="Total periode" class="num fw-bold"><?= e($r['total_periode_fmt']) ?> Ton</td>
             </tr>
           <?php endforeach; ?>
         </tbody>
@@ -80,6 +79,6 @@ $v_cutoff_shift = (string) old('cutoff_shift', $cutoff_shift ?? 'NIGHT');
     </div>
   </div>
   <div class="card-footer d-flex justify-content-end">
-    <button type="submit" class="btn btn-primary"><i class="ti ti-device-floppy me-1" aria-hidden="true"></i>Simpan akumulasi awal</button>
+    <button type="submit" class="btn btn-primary">Simpan akumulasi awal</button>
   </div>
 </form>

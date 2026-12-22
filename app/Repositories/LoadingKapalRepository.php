@@ -45,6 +45,14 @@ class LoadingKapalRepository
         return $stmt->fetchAll() ?: [];
     }
 
+    public function lockJenisId(int $id): ?int
+    {
+        $stmt = Database::getConnection()->prepare("SELECT jenis_pupuk_id FROM loading_kapal WHERE id = ? FOR UPDATE");
+        $stmt->execute([$id]);
+        $jenisId = $stmt->fetchColumn();
+        return $jenisId === false ? null : (int) $jenisId;
+    }
+
     public function findById(int $id): ?array
     {
         $pdo = Database::getConnection();
@@ -58,9 +66,6 @@ class LoadingKapalRepository
         return $row ?: null;
     }
 
-    /**
-     * Ambil kapal yang aktif pada tanggal T (Edge Case #6: tanggal_mulai <= T AND (tanggal_selesai IS NULL OR tanggal_selesai >= T)).
-     */
     public function findForDailyReport(string $tanggal): array
     {
         $pdo = Database::getConnection();

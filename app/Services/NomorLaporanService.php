@@ -21,9 +21,6 @@ class NomorLaporanService
         $this->pengaturanRepo = $pengaturanRepo ?? new PengaturanRepository();
     }
 
-    /**
-     * Terbitkan nomor laporan atau pakai ulang nomor lama / buat revisi bila data berubah.
-     */
     public function terbitkan(
         JenisLaporan $jenis,
         Periode $periode,
@@ -46,9 +43,7 @@ class NomorLaporanService
             $existing = $this->repo->findLatestByPeriode($jenis->value, $mulai, $selesai, $shift);
 
             if ($existing !== null) {
-                // Cek hash data
                 if ($existing['data_hash'] === $dataHash) {
-                    // Data tidak berubah -> Pakai ulang nomor lama, increment jumlah_cetak
                     $this->repo->touch((int) $existing['id']);
                     return [
                         'id'            => (int) $existing['id'],
@@ -58,7 +53,6 @@ class NomorLaporanService
                     ];
                 }
 
-                // Data BERUBAH -> Buat nomor revisi (/R1, /R2, dst)
                 $nomorUrut = (int) $existing['nomor_urut'];
                 $tahun = (int) $existing['tahun'];
                 $newRevisi = (int) $existing['revisi'] + 1;
@@ -89,7 +83,6 @@ class NomorLaporanService
                 ];
             }
 
-            // Belum pernah dicetak -> Buat nomor urut baru
             $nomorUrut = $this->repo->nextNomorUrut($tahunCetak);
             $nomorUrutStr = sprintf('%03d', $nomorUrut);
             $nomorLaporan = "{$nomorUrutStr}/{$prefix}/{$kodeJenis}/{$bulanRomawi}/{$tahunCetak}";

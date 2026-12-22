@@ -60,7 +60,7 @@ class LaporanController extends Controller
             $j = $rw['jenis'];
             $pdfUrl = url('/laporan/pdf?jenis=' . $j);
             if ($j === 'harian') {
-                $pdfUrl .= '&tanggal=' . $rw['periode_mulai'];
+                $pdfUrl .= '&tanggal=' . $rw['periode_mulai'] . '&shift=' . $rw['shift'];
             } elseif ($j === 'bulanan') {
                 $pdfUrl .= '&bulan=' . substr((string) $rw['periode_mulai'], 0, 7);
             } else {
@@ -68,6 +68,9 @@ class LaporanController extends Controller
             }
 
             $periodeLabel = tanggal_indo($rw['periode_mulai']);
+            if ($j === 'harian' && in_array($rw['shift'], ['DAY', 'NIGHT'], true)) {
+                $periodeLabel .= ' - ' . shift_label((string) $rw['shift']);
+            }
             if ($j === 'bulanan') {
                 $bulanRom = bulan_romawi((int) substr((string) $rw['periode_mulai'], 5, 2));
                 $periodeLabel = 'Bulan ' . tanggal_indo($rw['periode_mulai']);
@@ -87,7 +90,7 @@ class LaporanController extends Controller
         }
 
         return $this->view('laporan.index', [
-            'page_title'          => 'Cetak Laporan & Dokumen PDF',
+            'page_title'          => 'Laporan',
             'breadcrumbs'         => [
                 ['label' => 'Dashboard', 'url' => url('/dashboard')],
                 ['label' => 'Laporan', 'url' => null],
@@ -104,7 +107,6 @@ class LaporanController extends Controller
     {
         $jenisStr = (string) $request->query('jenis', 'harian');
 
-        // Hak akses: Karyawan boleh mencetak PDF laporan harian. Laporan bulanan dan tahunan khusus admin.
         if (Auth::isKaryawan() && $jenisStr !== 'harian') {
             throw new AksesDitolakException('Karyawan hanya diperbolehkan mencetak laporan harian.');
         }
@@ -119,10 +121,11 @@ class LaporanController extends Controller
             $tanggal = (string) $request->query('tanggal', date('Y-m-d'));
             $shift = Shift::fromInput((string) $request->query('shift', 'DAY'))->value;
             $sertakanTtd = $request->query('sertakan_ttd') === '1';
-            $filename = "Daily_Stock_{$tanggal}_{$shift}.pdf";
+            $shiftLabel = shift_label($shift);
+            $filename = "Daily_Stock_{$tanggal}_" . str_replace(' ', '_', $shiftLabel) . '.pdf';
 
             $data = $this->laporanService->buildDailyStock($tanggal, $shift, $sertakanTtd, (int) Auth::id());
-            $this->logService->log('cetak', 'laporan', "Mencetak Daily Stock {$tanggal} {$shift} No. {$data['laporan']['nomor']}");
+            $this->logService->log('cetak', 'laporan', "Mencetak Daily Stock {$tanggal} {$shiftLabel} No. {$data['laporan']['nomor']}");
             $this->pdfService->render('pdf.daily-stock', $data, $filename, 'P');
             return;
         }

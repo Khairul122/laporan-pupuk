@@ -8,10 +8,6 @@ use DateTimeImmutable;
 
 class PengeluaranPolicy
 {
-    /**
-     * Karyawan hanya boleh mengedit/menghapus pengeluaran miliknya pada hari yang sama (WIB).
-     * Admin boleh mengedit/menghapus semua data.
-     */
     public static function canModify(array $user, array $pengeluaran, ?DateTimeImmutable $now = null): bool
     {
         if (($user['role'] ?? '') === 'admin') {

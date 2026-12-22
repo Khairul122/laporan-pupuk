@@ -1,5 +1,4 @@
 <?php
-/** Ringkasan error validasi form ditampilkan sebagai message dialog box. Butuh $errors (array<string,string[]>). */
 if (!empty($errors)): ?>
 <div class="modal modal-blur fade lp-dialog" id="modal-form-errors" tabindex="-1"
      role="alertdialog" aria-labelledby="modal-form-errors-title"

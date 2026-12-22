@@ -1,5 +1,4 @@
 <?php
-/** Kontrak §3.3 v2 (kapal/form). */
 require __DIR__ . '/../partials/form-helpers.php';
 $v_jenis = (int) old('jenis_pupuk_id', $item['jenis_pupuk_id'] ?? 0);
 $v_status = (string) old('status', $item['status'] ?? 'CONTINUED');
@@ -10,7 +9,7 @@ $v_status = (string) old('status', $item['status'] ?? 'CONTINUED');
     <form method="post" action="<?= e($action_url) ?>" class="card" novalidate data-once>
       <?= $csrf_field ?>
       <div class="card-header">
-        <h2 class="card-title"><i class="ti ti-ship" aria-hidden="true"></i><?= $mode === 'edit' ? 'Ubah data pengapalan' : 'Tambah pengapalan (Loading Kapal)' ?></h2>
+        <h2 class="card-title"><?= $mode === 'edit' ? 'Ubah data pengapalan' : 'Tambah pengapalan (Loading Kapal)' ?></h2>
       </div>
       <div class="card-body">
         <div class="row g-3">
@@ -18,7 +17,7 @@ $v_status = (string) old('status', $item['status'] ?? 'CONTINUED');
             <label class="form-label" for="jenis_pupuk_id">Jenis pupuk <span class="req" aria-hidden="true">*</span></label>
             <select id="jenis_pupuk_id" name="jenis_pupuk_id" class="form-select<?= $inv('jenis_pupuk_id') ?>" required<?= $aria('jenis_pupuk_id') ?>>
               <?php foreach ($opsi_jenis as $o): ?>
-                <option value="<?= (int) $o['id'] ?>"<?= $v_jenis === (int) $o['id'] ? ' selected' : '' ?>><?= e($o['kode'] . ' — ' . $o['nama']) ?></option>
+                <option value="<?= (int) $o['id'] ?>"<?= $v_jenis === (int) $o['id'] ? ' selected' : '' ?>><?= e($o['kode'] . ' - ' . $o['nama']) ?></option>
               <?php endforeach; ?>
             </select>
             <?= $ferr('jenis_pupuk_id') ?>
@@ -30,7 +29,7 @@ $v_status = (string) old('status', $item['status'] ?? 'CONTINUED');
             <?= $ferr('nama_kapal') ?>
           </div>
           <div class="col-12 col-md-4">
-            <label class="form-label" for="party_ton">Party / Target muat (Ton) <span class="req" aria-hidden="true">*</span></label>
+            <label class="form-label" for="party_ton">Party / target muat (Ton) <span class="req" aria-hidden="true">*</span></label>
             <input type="text" id="party_ton" name="party_ton" class="form-control<?= $inv('party_ton') ?>" required inputmode="decimal" data-decimal
                    value="<?= e(old('party_ton', $item['party_ton'])) ?>" placeholder="mis. 4200"<?= $aria('party_ton') ?>>
             <?= $ferr('party_ton') ?>
@@ -83,7 +82,7 @@ $v_status = (string) old('status', $item['status'] ?? 'CONTINUED');
       </div>
       <div class="card-footer d-flex flex-wrap gap-2 justify-content-end">
         <a href="<?= e($mode === 'edit' && !empty($item['id']) ? url('/kapal/' . (int) $item['id']) : url('/kapal')) ?>" class="btn">Batal</a>
-        <button type="submit" class="btn btn-primary"><i class="ti ti-device-floppy me-1" aria-hidden="true"></i>Simpan</button>
+        <button type="submit" class="btn btn-primary">Simpan</button>
       </div>
     </form>
   </div>

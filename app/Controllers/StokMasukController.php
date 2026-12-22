@@ -74,10 +74,10 @@ class StokMasukController extends Controller
         $baseUrl = url('/stok-masuk') . (!empty($queryParams) ? '?' . http_build_query($queryParams) : '');
 
         return $this->view('stok-masuk.index', [
-            'page_title'  => 'Stok Masuk (Penerimaan)',
+            'page_title'  => 'Stok masuk',
             'breadcrumbs' => [
                 ['label' => 'Dashboard', 'url' => url('/dashboard')],
-                ['label' => 'Stok Masuk', 'url' => null],
+                ['label' => 'Stok masuk', 'url' => null],
             ],
             'rows'        => $rows,
             'filter'      => $filter,
@@ -104,10 +104,10 @@ class StokMasukController extends Controller
         }, $this->jenisRepo->allActive());
 
         return $this->view('stok-masuk.form', [
-            'page_title'               => 'Tambah Stok Masuk',
+            'page_title'               => 'Tambah stok masuk',
             'breadcrumbs'              => [
                 ['label' => 'Dashboard', 'url' => url('/dashboard')],
-                ['label' => 'Stok Masuk', 'url' => url('/stok-masuk')],
+                ['label' => 'Stok masuk', 'url' => url('/stok-masuk')],
                 ['label' => 'Tambah', 'url' => null],
             ],
             'mode'                     => 'create',
@@ -176,10 +176,10 @@ class StokMasukController extends Controller
         }, $this->jenisRepo->allActive());
 
         return $this->view('stok-masuk.form', [
-            'page_title'               => 'Edit Stok Masuk',
+            'page_title'               => 'Ubah stok masuk',
             'breadcrumbs'              => [
                 ['label' => 'Dashboard', 'url' => url('/dashboard')],
-                ['label' => 'Stok Masuk', 'url' => url('/stok-masuk')],
+                ['label' => 'Stok masuk', 'url' => url('/stok-masuk')],
                 ['label' => 'Edit', 'url' => null],
             ],
             'mode'                     => 'edit',

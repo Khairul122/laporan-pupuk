@@ -29,7 +29,6 @@ class MasterDataService
         $this->logService = $logService ?? new ActivityLogService();
     }
 
-    // --- SATUAN ---
     public function getSatuanRows(): array
     {
         $all = $this->satuanRepo->all();
@@ -71,7 +70,6 @@ class MasterDataService
         $this->logService->log('delete', 'satuan', "Menghapus satuan ID: {$id}", $id, $old, null);
     }
 
-    // --- JENIS PUPUK ---
     public function getJenisPupukRows(): array
     {
         $all = $this->jenisRepo->all();
@@ -132,7 +130,6 @@ class MasterDataService
         $this->logService->log('delete', 'jenis_pupuk', "Menghapus jenis pupuk ID {$id}", $id, $old, null);
     }
 
-    // --- LOKASI ---
     public function getLokasiRows(): array
     {
         $all = $this->lokasiRepo->all();

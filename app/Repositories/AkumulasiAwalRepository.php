@@ -60,9 +60,6 @@ class AkumulasiAwalRepository
         ]);
     }
 
-    /**
-     * Hitung total transaksi tahun $tahun setelah (cutoff_tanggal, cutoff_shift) s.d. (sampaiTgl, sampaiShift) (BR-18).
-     */
     public function sumTransaksiSetelahCutoff(
         int $tahun,
         int $jenisPupukId,
@@ -125,9 +122,6 @@ class AkumulasiAwalRepository
         return $total;
     }
 
-    /**
-     * Hitung total periode tahunan (akumulasi_awal + transaksi setelah cutoff s.d. tanggal & shift).
-     */
     public function getTotalPeriodeSampai(int $tahun, int $jenisPupukId, string $kategori, string $sampaiTgl, string $sampaiShift): string
     {
         $row = $this->findRow($tahun, $jenisPupukId, $kategori);
@@ -135,7 +129,6 @@ class AkumulasiAwalRepository
         $cutoffTgl = $row ? ($row['cutoff_tanggal'] ?? null) : null;
         $cutoffShift = $row ? (string) ($row['cutoff_shift'] ?? 'NIGHT') : 'NIGHT';
 
-        // Jika tanggal laporan berada sebelum/sama dengan cutoff, hanya kembalikan transaksi murni s.d. tanggal tsb bila tanpa cutoff, atau hitung proporsional
         $setelahCutoff = $this->sumTransaksiSetelahCutoff($tahun, $jenisPupukId, $kategori, $cutoffTgl, $cutoffShift, $sampaiTgl, $sampaiShift);
         return bcadd($awal, $setelahCutoff, 2);
     }

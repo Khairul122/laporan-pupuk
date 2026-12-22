@@ -86,7 +86,7 @@ class AkumulasiAwalService
 
     public function saveBatch(int $tahun, ?string $cutoffTanggal, string $cutoffShift, array $items, int $userId): void
     {
-        $shift = Shift::fromInput($cutoffShift, Shift::Night)->value;
+        $shift = Shift::fromInput($cutoffShift, Shift::Swing)->value;
 
         Database::transaction(function () use ($tahun, $cutoffTanggal, $shift, $items, $userId) {
             foreach ($items as $key => $rawVal) {

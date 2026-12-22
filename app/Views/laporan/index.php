@@ -1,15 +1,11 @@
 <?php
-/**
- * Kontrak §3.9 + §3.7 v2 (laporan/index). Karyawan hanya boleh laporan harian,
- * admin: harian, bulanan, tahunan. Harian mendukung pilihan Shift + opsional Tanda Tangan.
- */
 $is_admin = ($auth_user['role'] ?? '') === 'admin';
 $jenis_opsi = [
     'harian'  => ['label' => 'Harian', 'desc' => 'Daily Stock per shift', 'icon' => 'ti ti-calendar-event'],
     'bulanan' => ['label' => 'Bulanan', 'desc' => 'Satu bulan', 'icon' => 'ti ti-calendar-month'],
     'tahunan' => ['label' => 'Tahunan', 'desc' => 'Rekap 12 bulan', 'icon' => 'ti ti-calendar-stats'],
 ];
-$opsi_shift = $opsi_shift ?? [['value' => 'DAY', 'label' => 'Day Shift'], ['value' => 'NIGHT', 'label' => 'Night Shift']];
+$opsi_shift = $opsi_shift ?? [['value' => 'DAY', 'label' => 'Day Shift'], ['value' => 'NIGHT', 'label' => 'Swing Shift']];
 $def_shift = (string) ($default['shift'] ?? 'DAY');
 ?>
 <?php if (!$pengaturan_lengkap): ?>
@@ -28,13 +24,13 @@ $def_shift = (string) ($default['shift'] ?? 'DAY');
 <div class="row row-cards">
   <div class="col-12 col-xl-5">
     <form method="get" action="<?= e(url('/laporan/pdf')) ?>" target="_blank" class="card">
-      <div class="card-header"><h2 class="card-title"><i class="ti ti-file-text" aria-hidden="true"></i>Cetak laporan</h2></div>
+      <div class="card-header"><h2 class="card-title">Cetak laporan</h2></div>
       <div class="card-body">
         <fieldset>
           <legend class="form-label">Jenis laporan</legend>
           <div class="row g-2">
             <?php foreach ($jenis_opsi as $val => $o): $allowed = $is_admin || $val === 'harian'; ?>
-              <div class="col-12 col-sm-4 col-xl-12 col-xxl-4 lp-choice">
+              <div class="col-12 lp-choice">
                 <input type="radio" name="jenis" id="jenis-<?= $val ?>" value="<?= $val ?>" data-periode<?= $val === 'harian' ? ' checked' : '' ?><?= $allowed ? '' : ' disabled' ?>>
                 <label for="jenis-<?= $val ?>">
                   <i class="<?= $o['icon'] ?>" aria-hidden="true"></i>
@@ -83,9 +79,9 @@ $def_shift = (string) ($default['shift'] ?? 'DAY');
         <p class="form-hint mt-3 mb-0"><i class="ti ti-info-circle me-1" aria-hidden="true"></i>Laporan Harian mencetak format <strong>Daily Stock</strong> 1 halaman A4 Portrait sesuai contoh.</p>
       </div>
       <div class="card-footer d-flex flex-wrap gap-2">
-        <button type="submit" class="btn btn-danger flex-fill"><i class="ti ti-file-type-pdf me-1" aria-hidden="true"></i>Cetak PDF</button>
+        <button type="submit" class="btn btn-primary flex-fill"><i class="ti ti-file-type-pdf me-1" aria-hidden="true"></i>Cetak PDF</button>
         <?php if ($is_admin): ?>
-          <button type="button" class="btn btn-success flex-fill" data-export-url="<?= e(url('/laporan/export')) ?>"><i class="ti ti-file-spreadsheet me-1" aria-hidden="true"></i>Unduh Excel</button>
+          <button type="button" class="btn flex-fill" data-export-url="<?= e(url('/laporan/export')) ?>"><i class="ti ti-file-spreadsheet me-1" aria-hidden="true"></i>Unduh Excel</button>
         <?php endif; ?>
       </div>
     </form>
@@ -93,7 +89,7 @@ $def_shift = (string) ($default['shift'] ?? 'DAY');
 
   <div class="col-12 col-xl-7">
     <div class="card h-100">
-      <div class="card-header"><h2 class="card-title"><i class="ti ti-history" aria-hidden="true"></i>Riwayat cetak terakhir</h2></div>
+      <div class="card-header"><h2 class="card-title">Riwayat cetak terakhir</h2></div>
       <?php if ($riwayat): ?>
       <div class="table-responsive">
         <table class="table table-vcenter card-table table-hover table-mobile-cards">

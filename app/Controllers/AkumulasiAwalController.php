@@ -30,10 +30,10 @@ class AkumulasiAwalController extends Controller
         $data = $this->service->getPageData($tahun);
 
         return $this->view('akumulasi.index', array_merge([
-            'page_title'  => 'Akumulasi Awal Tahunan',
+            'page_title'  => 'Akumulasi awal',
             'breadcrumbs' => [
                 ['label' => 'Dashboard', 'url' => url('/dashboard')],
-                ['label' => 'Akumulasi Awal', 'url' => null],
+                ['label' => 'Akumulasi awal', 'url' => null],
             ],
             'opsi_shift'  => Shift::opsi(),
         ], $data));

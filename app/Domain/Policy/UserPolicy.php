@@ -6,9 +6,6 @@ namespace App\Domain\Policy;
 
 class UserPolicy
 {
-    /**
-     * Admin terakhir tidak dapat dinonaktifkan atau diturunkan role-nya.
-     */
     public static function canDeactivate(int $targetUserId, int $activeAdminCount, int $currentUserId): bool
     {
         if ($targetUserId === $currentUserId && $activeAdminCount <= 1) {

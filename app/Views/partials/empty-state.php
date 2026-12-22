@@ -1,9 +1,3 @@
-<?php
-/**
- * Keadaan kosong.
- * Set sebelum include: $empty = ['icon'=>'ti ti-…', 'title'=>string, 'text'=>?string, 'action_url'=>?string, 'action_label'=>?string]
- */
-?>
 <div class="lp-empty">
   <div class="lp-empty-icon" aria-hidden="true"><i class="<?= e($empty['icon'] ?? 'ti ti-database-off') ?>"></i></div>
   <p class="h3 mb-1"><?= e($empty['title'] ?? 'Belum ada data') ?></p>

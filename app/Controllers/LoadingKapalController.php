@@ -37,10 +37,10 @@ class LoadingKapalController extends Controller
         ];
 
         return $this->view('kapal.index', [
-            'page_title'  => 'Loading Kapal',
+            'page_title'  => 'Loading kapal',
             'breadcrumbs' => [
                 ['label' => 'Dashboard', 'url' => url('/dashboard')],
-                ['label' => 'Loading Kapal', 'url' => null],
+                ['label' => 'Loading kapal', 'url' => null],
             ],
             'rows'        => $this->service->getIndexRows($filter),
             'filter'      => $filter,
@@ -58,10 +58,10 @@ class LoadingKapalController extends Controller
         ], $this->jenisRepo->allActive());
 
         return $this->view('kapal.form', [
-            'page_title'  => 'Tambah Pengapalan (Loading Kapal)',
+            'page_title'  => 'Tambah pengapalan',
             'breadcrumbs' => [
                 ['label' => 'Dashboard', 'url' => url('/dashboard')],
-                ['label' => 'Loading Kapal', 'url' => url('/kapal')],
+                ['label' => 'Loading kapal', 'url' => url('/kapal')],
                 ['label' => 'Tambah', 'url' => null],
             ],
             'mode'        => 'create',
@@ -128,10 +128,10 @@ class LoadingKapalController extends Controller
         ], $this->jenisRepo->allActive());
 
         return $this->view('kapal.form', [
-            'page_title'  => 'Edit Pengapalan',
+            'page_title'  => 'Ubah pengapalan',
             'breadcrumbs' => [
                 ['label' => 'Dashboard', 'url' => url('/dashboard')],
-                ['label' => 'Loading Kapal', 'url' => url('/kapal')],
+                ['label' => 'Loading kapal', 'url' => url('/kapal')],
                 ['label' => 'Edit', 'url' => null],
             ],
             'mode'        => 'edit',
@@ -200,10 +200,10 @@ class LoadingKapalController extends Controller
         $defaultKompId = !empty($showData['opsi_kompartemen']) ? (int) $showData['opsi_kompartemen'][0]['id'] : 0;
 
         return $this->view('kapal.show', [
-            'page_title'       => 'Detail Loading Kapal: ' . $showData['kapal']['nama_kapal'],
+            'page_title'       => $showData['kapal']['nama_kapal'],
             'breadcrumbs'      => [
                 ['label' => 'Dashboard', 'url' => url('/dashboard')],
-                ['label' => 'Loading Kapal', 'url' => url('/kapal')],
+                ['label' => 'Loading kapal', 'url' => url('/kapal')],
                 ['label' => $showData['kapal']['nama_kapal'], 'url' => null],
             ],
             'kapal'            => $showData['kapal'],

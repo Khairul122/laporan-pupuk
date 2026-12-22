@@ -10,7 +10,9 @@ use App\Core\Response;
 use App\Core\Validator;
 use App\Domain\Enum\KategoriPengeluaran;
 use App\Domain\Enum\Shift;
+use App\Domain\Exception\ValidationException;
 use App\Domain\Policy\PengeluaranPolicy;
+use App\Domain\ValueObject\Jumlah;
 use App\Repositories\JenisPupukRepository;
 use App\Repositories\KompartemenRepository;
 use App\Repositories\LokasiRepository;
@@ -20,6 +22,8 @@ use App\Services\PengeluaranService;
 
 class PengeluaranController extends Controller
 {
+    private const MAKS_BARIS = 60;
+
     private PengeluaranService $service;
     private PengeluaranRepository $repo;
     private JenisPupukRepository $jenisRepo;
@@ -117,7 +121,7 @@ class PengeluaranController extends Controller
         $baseUrl = url('/pengeluaran') . (!empty($queryParams) ? '?' . http_build_query($queryParams) : '');
 
         return $this->view('pengeluaran.index', [
-            'page_title'      => 'Daftar Pengeluaran Pupuk',
+            'page_title'      => 'Pengeluaran',
             'breadcrumbs'     => [
                 ['label' => 'Dashboard', 'url' => url('/dashboard')],
                 ['label' => 'Pengeluaran', 'url' => null],
@@ -136,6 +140,161 @@ class PengeluaranController extends Controller
             ],
             'can_export'      => Auth::isAdmin(),
         ]);
+    }
+
+    public function harian(Request $request): Response
+    {
+        $kompartemen = $this->kompRepo->allGroupedByJenis();
+        $jenisAktif = $this->jenisRepo->allActive();
+        usort($jenisAktif, fn (array $a, array $b): int => (int) $a['id'] <=> (int) $b['id']);
+        $grup = [];
+        foreach ($jenisAktif as $j) {
+            if (!empty($kompartemen[(int) $j['id']])) {
+                $grup[] = ['kode' => (string) $j['kode'], 'kompartemen' => $kompartemen[(int) $j['id']]];
+            }
+        }
+
+        $kodeJenis = array_column($jenisAktif, 'kode', 'id');
+        $lokasi = [];
+        foreach ($this->lokasiRepo->allActive() as $l) {
+            $lokasi[LokasiRepository::kunci((string) $l['nama'])] ??= [
+                'nama'    => (string) $l['nama'],
+                'wilayah' => (string) $l['wilayah'],
+                'jenis'   => (string) ($kodeJenis[(int) $l['jenis_pupuk_id']] ?? ''),
+            ];
+        }
+
+        $baris = old('baris', []);
+        return $this->view('pengeluaran.harian', [
+            'page_title'       => 'Input harian',
+            'breadcrumbs'      => [
+                ['label' => 'Dashboard', 'url' => url('/dashboard')],
+                ['label' => 'Pengeluaran', 'url' => url('/pengeluaran')],
+                ['label' => 'Input harian', 'url' => null],
+            ],
+            'tanggal'          => (string) old('tanggal', date('Y-m-d')),
+            'shift'            => (string) old('shift', 'DAY'),
+            'petugas'          => (string) old('petugas', Auth::user()['nama'] ?? ''),
+            'baris'            => is_array($baris) ? array_values($baris) : [],
+            'grup'             => $grup,
+            'lokasi'           => $lokasi,
+            'opsi_shift'       => Shift::opsi(),
+            'opsi_kategori'    => KategoriPengeluaran::opsiHarian(),
+            'tanggal_terkunci' => Auth::isKaryawan(),
+            'tanggal_max'      => date('Y-m-d'),
+            'maks_baris'       => self::MAKS_BARIS,
+        ]);
+    }
+
+    public function storeHarian(Request $request): Response
+    {
+        $kepala = [
+            'tanggal' => Auth::isKaryawan() ? date('Y-m-d') : (string) $request->post('tanggal', ''),
+            'shift'   => strtoupper(trim((string) $request->post('shift', ''))),
+            'petugas' => trim((string) $request->post('petugas', '')),
+        ];
+        Validator::validate($kepala, [
+            'tanggal' => 'required|date|max_date:today',
+            'shift'   => 'required|in:DAY,NIGHT',
+            'petugas' => 'required|max:100',
+        ]);
+
+        $input = $request->post('baris', []);
+        $rows = $this->bacaBaris(is_array($input) ? array_values($input) : [], $kepala);
+        $jumlah = $this->service->createMany($rows, Auth::user());
+
+        $this->flash('success', "{$jumlah} baris pengeluaran berhasil disimpan. Periksa daftarnya, lalu cetak Daily Stock.");
+        return $this->redirect(url('/pengeluaran') . '?' . http_build_query([
+            'mulai' => $kepala['tanggal'], 'selesai' => $kepala['tanggal'], 'shift' => $kepala['shift'],
+        ]));
+    }
+
+    private function bacaBaris(array $input, array $kepala): array
+    {
+        if (count($input) > self::MAKS_BARIS) {
+            throw new ValidationException(['baris-0-lokasi' => ['Maksimal ' . self::MAKS_BARIS . ' baris sekali simpan.']]);
+        }
+
+        $lokasi = [];
+        foreach ($this->lokasiRepo->allActive() as $l) {
+            $lokasi[LokasiRepository::kunci((string) $l['nama'])] ??= $l;
+        }
+        $jenisKomp = [];
+        foreach ($this->kompRepo->allActive() as $k) {
+            $jenisKomp[(int) $k['id']] = (int) $k['jenis_pupuk_id'];
+        }
+
+        $rows = [];
+        $errors = [];
+        foreach ($input as $i => $b) {
+            $b = array_map(fn (mixed $v): string => is_scalar($v) ? trim((string) $v) : '', is_array($b) ? $b : []);
+            $nama = $b['lokasi'] ?? '';
+            $jumlah = $b['jumlah'] ?? '';
+            $truk = $b['truk'] ?? '';
+            if ($nama === '' && $jumlah === '' && $truk === '') {
+                continue;
+            }
+
+            $no = 'Baris ' . ($i + 1) . ': ';
+            $tujuan = $lokasi[LokasiRepository::kunci($nama)] ?? null;
+            $kompId = (int) ($b['kompartemen'] ?? 0);
+            $kategori = $b['kategori'] ?? '';
+
+            if ($nama === '') {
+                $errors["baris-{$i}-lokasi"] = [$no . 'lokasi belum diisi.'];
+            } elseif (!$tujuan) {
+                $errors["baris-{$i}-lokasi"] = [$no . "lokasi \"{$nama}\" belum terdaftar." . $this->saranLokasi($nama, $lokasi)];
+            }
+            $angka = Jumlah::normalize($jumlah);
+            if ($angka === null || bccomp($angka, '0.00', 2) <= 0 || bccomp($angka, '9999999999.99', 2) > 0) {
+                $errors["baris-{$i}-jumlah"] = [$no . 'jumlah harus berupa angka lebih dari 0.'];
+            }
+            if ($truk !== '' && (!ctype_digit($truk) || (int) $truk > 9999)) {
+                $errors["baris-{$i}-truk"] = [$no . 'jumlah truk harus angka bulat.'];
+            }
+            if (!isset($jenisKomp[$kompId])) {
+                $errors["baris-{$i}-kompartemen"] = [$no . 'pilih asal stok.'];
+            }
+            if (!in_array($kategori, array_column(KategoriPengeluaran::opsiHarian(), 'value'), true)) {
+                $errors["baris-{$i}-kategori"] = [$no . 'pilih kategori.'];
+            }
+            if (!$tujuan || $errors) {
+                continue;
+            }
+
+            $rows[$i] = $kepala + [
+                'jenis_pupuk_id'       => $jenisKomp[$kompId],
+                'kompartemen_id'       => $kompId,
+                'kategori_pengeluaran' => $kategori,
+                'jumlah'               => $jumlah,
+                'jumlah_truk'          => (int) $truk,
+                'lokasi_id'            => (int) $tujuan['id'],
+                'keperluan'            => KategoriPengeluaran::labelFor($kategori) . ' - ' . $tujuan['nama'],
+                'keterangan'           => '',
+            ];
+        }
+
+        if ($errors) {
+            throw new ValidationException($errors);
+        }
+        if (!$rows) {
+            throw new ValidationException(['baris-0-lokasi' => ['Isi minimal satu baris.']]);
+        }
+        return $rows;
+    }
+
+    private function saranLokasi(string $nama, array $lokasi): string
+    {
+        $kunci = LokasiRepository::kunci(mb_substr($nama, 0, 100));
+        $terdekat = null;
+        $jarak = 4;
+        foreach ($lokasi as $k => $l) {
+            $d = levenshtein($kunci, (string) $k);
+            if ($d < $jarak) {
+                [$jarak, $terdekat] = [$d, (string) $l['nama']];
+            }
+        }
+        return $terdekat !== null ? " Maksudnya {$terdekat}?" : ' Pilih dari daftar atau minta admin menambahkannya.';
     }
 
     public function create(Request $request): Response
@@ -175,7 +334,7 @@ class PengeluaranController extends Controller
         }
 
         return $this->view('pengeluaran.form', [
-            'page_title'               => 'Input Pengeluaran Pupuk',
+            'page_title'               => 'Catat pengeluaran',
             'breadcrumbs'              => [
                 ['label' => 'Dashboard', 'url' => url('/dashboard')],
                 ['label' => 'Pengeluaran', 'url' => url('/pengeluaran')],
@@ -214,7 +373,6 @@ class PengeluaranController extends Controller
         $isKaryawan = Auth::isKaryawan();
         $today = date('Y-m-d');
 
-        // Karyawan selalu tanggal hari ini (BR-06)
         $tanggalInput = $isKaryawan ? $today : (string) $request->post('tanggal', $today);
 
         $data = [
@@ -266,7 +424,6 @@ class PengeluaranController extends Controller
         $isKaryawan = Auth::isKaryawan();
         $today = date('Y-m-d');
 
-        // Opsi jenis pupuk (hanya aktif + jenis yang terpilih saat ini)
         $activeJenis = $this->jenisRepo->all();
         $opsiJenis = [];
         foreach ($activeJenis as $j) {
@@ -304,7 +461,7 @@ class PengeluaranController extends Controller
         }
 
         return $this->view('pengeluaran.form', [
-            'page_title'               => 'Edit Pengeluaran Pupuk',
+            'page_title'               => 'Ubah pengeluaran',
             'breadcrumbs'              => [
                 ['label' => 'Dashboard', 'url' => url('/dashboard')],
                 ['label' => 'Pengeluaran', 'url' => url('/pengeluaran')],

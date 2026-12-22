@@ -9,6 +9,14 @@ use PDO;
 
 class StokMasukRepository
 {
+    public function lockJenisId(int $id): ?int
+    {
+        $stmt = Database::getConnection()->prepare("SELECT jenis_pupuk_id FROM stok_masuk WHERE id = ? FOR UPDATE");
+        $stmt->execute([$id]);
+        $jenisId = $stmt->fetchColumn();
+        return $jenisId === false ? null : (int) $jenisId;
+    }
+
     public function findById(int $id): ?array
     {
         $pdo = Database::getConnection();

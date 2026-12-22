@@ -36,7 +36,6 @@ class ErrorHandler
     {
         $request = $request ?? new Request();
 
-        // 1. ValidationException -> redirect back dengan error dan input lama
         if ($e instanceof ValidationException) {
             $errors = $e->getErrors();
             $flashMsg = $e->getMessage();
@@ -58,7 +57,6 @@ class ErrorHandler
             return Response::redirect($referer);
         }
 
-        // 2. StokTidakCukupException -> redirect back dengan error pada field jumlah dan input lama
         if ($e instanceof StokTidakCukupException) {
             $errors = ['jumlah' => [$e->getMessage()]];
             if ($request->isAjax()) {
@@ -71,17 +69,14 @@ class ErrorHandler
             return Response::redirect($referer);
         }
 
-        // 3. AksesDitolakException -> 403
         if ($e instanceof AksesDitolakException) {
             return self::buildErrorResponse(403, 'Akses Ditolak', $e->getMessage() ?: 'Anda tidak memiliki izin untuk mengakses halaman ini.', $request);
         }
 
-        // 4. NotFoundException -> 404
         if ($e instanceof NotFoundException) {
             return self::buildErrorResponse(404, 'Halaman Tidak Ditemukan', $e->getMessage() ?: 'Halaman atau data yang Anda cari tidak ditemukan.', $request);
         }
 
-        // 5. DomainException lainnya -> redirect back dengan flash error dan input lama
         if ($e instanceof DomainException) {
             if ($request->isAjax()) {
                 return Response::json(['error' => $e->getMessage()], 422);
@@ -94,14 +89,12 @@ class ErrorHandler
             return Response::redirect($referer);
         }
 
-        // 6. CSRF Invalid -> 419
         if ($e->getCode() === 419) {
             Session::flash('warning', 'Sesi form Anda telah kedaluwarsa. Silakan coba lagi.');
             $referer = $_SERVER['HTTP_REFERER'] ?? url('/login');
             return Response::redirect($referer);
         }
 
-        // 7. Exception lain -> 500 + Log
         Logger::error(sprintf(
             "Exception [%s]: %s in %s:%d\nStack trace:\n%s",
             get_class($e),
@@ -145,7 +138,6 @@ class ErrorHandler
             return Response::html($html, $statusCode);
         }
 
-        // Fallback jika view errors belum selesai dibuat UI
         $fallback = <<<HTML
 <!DOCTYPE html>
 <html lang="id">

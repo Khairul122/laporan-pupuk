@@ -1,11 +1,3 @@
-<?php
-/**
- * Modal dialog konfirmasi (satu untuk seluruh halaman: hapus, reset, nonaktifkan, logout).
- * Pemicu: <button data-bs-toggle="modal" data-bs-target="#modal-confirm-delete"
- *          data-action="URL POST" data-message="…" [data-title] [data-button] [data-variant] [data-icon]>
- * app.js mengisi action form & gaya dialog saat modal dibuka. Form membawa CSRF.
- */
-?>
 <div class="modal modal-blur fade lp-dialog" id="modal-confirm-delete" tabindex="-1"
      role="alertdialog" aria-labelledby="modal-confirm-delete-title" aria-hidden="true">
   <div class="modal-dialog modal-sm modal-dialog-centered" role="document">

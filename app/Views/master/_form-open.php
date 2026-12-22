@@ -1,5 +1,4 @@
 <?php
-/** Pembuka kartu form master. Set $form_title, $form_icon sebelum include. */
 require __DIR__ . '/../partials/form-helpers.php';
 ?>
 <div class="row justify-content-center">

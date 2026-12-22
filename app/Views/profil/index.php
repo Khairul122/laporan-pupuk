@@ -1,16 +1,15 @@
 <?php
-/** Kontrak §3.11 (profil). Username & role hanya tampil. */
 require __DIR__ . '/../partials/form-helpers.php';
 ?>
 <div class="row row-cards justify-content-center">
   <div class="col-12 col-lg-4">
-    <div class="card lp-stat">
+    <div class="card">
       <div class="card-body text-center py-4">
         <span class="avatar avatar-xl lp-avatar mb-3" aria-hidden="true"><?= e($auth_user['inisial']) ?></span>
         <h2 class="h3 m-0"><?= e($item['nama']) ?></h2>
         <div class="text-secondary">@<?= e($item['username']) ?></div>
         <div class="mt-2"><span class="badge <?= $item['role'] === 'admin' ? 'bg-primary-lt' : 'bg-azure-lt' ?>"><?= $item['role'] === 'admin' ? 'Admin' : 'Karyawan' ?></span></div>
-        <a href="<?= e(url('/profil/password')) ?>" class="btn w-100 mt-4"><i class="ti ti-key me-1" aria-hidden="true"></i>Ganti password</a>
+        <a href="<?= e(url('/profil/password')) ?>" class="btn w-100 mt-4">Ganti password</a>
       </div>
     </div>
   </div>
@@ -18,7 +17,7 @@ require __DIR__ . '/../partials/form-helpers.php';
     <?php require __DIR__ . '/../partials/form-errors.php'; ?>
     <form method="post" action="<?= e(url('/profil')) ?>" class="card" novalidate data-once>
       <?= $csrf_field ?>
-      <div class="card-header"><h2 class="card-title"><i class="ti ti-user-circle" aria-hidden="true"></i>Data diri</h2></div>
+      <div class="card-header"><h2 class="card-title">Data diri</h2></div>
       <div class="card-body">
         <div class="row g-3">
           <div class="col-12">
@@ -48,7 +47,7 @@ require __DIR__ . '/../partials/form-helpers.php';
         </div>
       </div>
       <div class="card-footer d-flex justify-content-end">
-        <button type="submit" class="btn btn-primary"><i class="ti ti-device-floppy me-1" aria-hidden="true"></i>Simpan profil</button>
+        <button type="submit" class="btn btn-primary">Simpan profil</button>
       </div>
     </form>
   </div>

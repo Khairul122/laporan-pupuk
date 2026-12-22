@@ -1,5 +1,4 @@
 <?php
-/** Kontrak §3.10 + §3.5 v2. Form multipart: `logo` (Kiri), `logo_kanan` (Kanan), `judul_laporan_1..3`, `dermaga_default`. */
 require __DIR__ . '/../partials/form-helpers.php';
 $txt = function (string $name, string $label, array $o = []) use ($item, $inv, $aria, $ferr): void {
     $val = (string) old($name, $item[$name] ?? '');
@@ -23,7 +22,7 @@ $logo_kanan_preview = !empty($logo_kanan_url) ? $logo_kanan_url : asset('img/log
   <div class="row row-cards">
     <div class="col-12 col-xl-7">
       <div class="card mb-3">
-        <div class="card-header"><h2 class="card-title"><i class="ti ti-building" aria-hidden="true"></i>Kop surat &amp; Dual Logo</h2></div>
+        <div class="card-header"><h2 class="card-title">Kop surat dan logo</h2></div>
         <div class="card-body">
           <div class="row g-3">
             <?php $txt('nama_instansi', 'Nama instansi', ['required' => true, 'max' => 150, 'col' => 'col-12', 'bind' => 'nama_instansi']); ?>
@@ -33,7 +32,7 @@ $logo_kanan_preview = !empty($logo_kanan_url) ? $logo_kanan_url : asset('img/log
             <?php $txt('email', 'Email', ['type' => 'email', 'max' => 100, 'col' => 'col-12 col-md-4']); ?>
             <?php $txt('website', 'Website', ['max' => 100, 'col' => 'col-12 col-md-4']); ?>
             <div class="col-12 col-md-6">
-              <label class="form-label" for="logo">Logo Kiri (PIM)</label>
+              <label class="form-label" for="logo">Logo kiri (PIM)</label>
               <input type="file" id="logo" name="logo" class="form-control<?= $inv('logo') ?>" accept="image/png,image/jpeg" aria-describedby="logo-hint"<?= $aria('logo') ?>>
               <div class="form-hint mt-1" id="logo-hint">PNG/JPG, maks 1 MB. Default: logo PIM.</div>
               <?= $ferr('logo') ?>
@@ -45,7 +44,7 @@ $logo_kanan_preview = !empty($logo_kanan_url) ? $logo_kanan_url : asset('img/log
               <?php endif; ?>
             </div>
             <div class="col-12 col-md-6">
-              <label class="form-label" for="logo_kanan">Logo Kanan (Pupuk Indonesia)</label>
+              <label class="form-label" for="logo_kanan">Logo kanan (Pupuk Indonesia)</label>
               <input type="file" id="logo_kanan" name="logo_kanan" class="form-control<?= $inv('logo_kanan') ?>" accept="image/png,image/jpeg" aria-describedby="logo-kanan-hint"<?= $aria('logo_kanan') ?>>
               <div class="form-hint mt-1" id="logo-kanan-hint">PNG/JPG, maks 1 MB. Default: logo Pupuk Indonesia.</div>
               <?= $ferr('logo_kanan') ?>
@@ -61,13 +60,13 @@ $logo_kanan_preview = !empty($logo_kanan_url) ? $logo_kanan_url : asset('img/log
       </div>
 
       <div class="card mb-3">
-        <div class="card-header"><h2 class="card-title"><i class="ti ti-file-certificate" aria-hidden="true"></i>Laporan Daily Stock &amp; Periode</h2></div>
+        <div class="card-header"><h2 class="card-title">Judul Daily Stock dan periode</h2></div>
         <div class="card-body">
           <div class="row g-3">
-            <?php $txt('judul_laporan_1', 'Judul Laporan Baris 1', ['required' => true, 'max' => 100, 'col' => 'col-12 col-md-4', 'bind' => 'judul_laporan_1', 'placeholder' => 'DAILY STOCK']); ?>
-            <?php $txt('judul_laporan_2', 'Judul Laporan Baris 2', ['required' => true, 'max' => 100, 'col' => 'col-12 col-md-4', 'bind' => 'judul_laporan_2', 'placeholder' => 'PENGELUARAN DAN PENJUALAN']); ?>
-            <?php $txt('judul_laporan_3', 'Judul Laporan Baris 3', ['required' => true, 'max' => 100, 'col' => 'col-12 col-md-4', 'bind' => 'judul_laporan_3', 'placeholder' => 'PUPUK NPK - H2O2']); ?>
-            <?php $txt('dermaga_default', 'Dermaga Default', ['required' => true, 'max' => 100, 'col' => 'col-12 col-md-4', 'placeholder' => 'DERMAGA TUKS II PIM']); ?>
+            <?php $txt('judul_laporan_1', 'Judul laporan baris 1', ['required' => true, 'max' => 100, 'col' => 'col-12 col-md-4', 'bind' => 'judul_laporan_1', 'placeholder' => 'DAILY STOCK']); ?>
+            <?php $txt('judul_laporan_2', 'Judul laporan baris 2', ['required' => true, 'max' => 100, 'col' => 'col-12 col-md-4', 'bind' => 'judul_laporan_2', 'placeholder' => 'PENGELUARAN DAN PENJUALAN']); ?>
+            <?php $txt('judul_laporan_3', 'Judul laporan baris 3', ['required' => true, 'max' => 100, 'col' => 'col-12 col-md-4', 'bind' => 'judul_laporan_3', 'placeholder' => 'PUPUK NPK - H2O2']); ?>
+            <?php $txt('dermaga_default', 'Dermaga default', ['required' => true, 'max' => 100, 'col' => 'col-12 col-md-4', 'placeholder' => 'DERMAGA TUKS II PIM']); ?>
             <?php $txt('kota_laporan', 'Kota (tempat tanda tangan)', ['required' => true, 'max' => 100, 'col' => 'col-12 col-md-4', 'placeholder' => 'mis. Lhokseumawe']); ?>
             <?php $txt('prefix_nomor', 'Prefix nomor laporan', ['required' => true, 'max' => 30, 'col' => 'col-12 col-md-4', 'hint' => 'Contoh nomor: ' . $contoh_nomor]); ?>
           </div>
@@ -75,7 +74,7 @@ $logo_kanan_preview = !empty($logo_kanan_url) ? $logo_kanan_url : asset('img/log
       </div>
 
       <div class="card">
-        <div class="card-header"><h2 class="card-title"><i class="ti ti-signature" aria-hidden="true"></i>Penanda tangan</h2></div>
+        <div class="card-header"><h2 class="card-title">Penanda tangan</h2></div>
         <div class="card-body">
           <div class="row g-4">
             <div class="col-12 col-md-6">
@@ -97,14 +96,14 @@ $logo_kanan_preview = !empty($logo_kanan_url) ? $logo_kanan_url : asset('img/log
           </div>
         </div>
         <div class="card-footer d-flex justify-content-end">
-          <button type="submit" class="btn btn-primary"><i class="ti ti-device-floppy me-1" aria-hidden="true"></i>Simpan pengaturan</button>
+          <button type="submit" class="btn btn-primary">Simpan pengaturan</button>
         </div>
       </div>
     </div>
 
     <div class="col-12 col-xl-5">
       <div class="card position-sticky" style="top: 5rem">
-        <div class="card-header"><h2 class="card-title"><i class="ti ti-eye" aria-hidden="true"></i>Pratinjau Kop Daily Stock (2 Logo)</h2></div>
+        <div class="card-header"><h2 class="card-title">Pratinjau kop Daily Stock</h2></div>
         <div class="card-body">
           <div class="lp-kop-preview" aria-label="Pratinjau kop laporan daily stock" style="font-family:Arial,Helvetica,sans-serif;border:1px solid #000;box-shadow:none;padding:.85rem">
             <table class="w-100"><tr>
@@ -122,7 +121,7 @@ $logo_kanan_preview = !empty($logo_kanan_url) ? $logo_kanan_url : asset('img/log
               </td>
             </tr></table>
           </div>
-          <div class="text-center fw-bold mt-2" style="color:#c00000;font-size:.82rem">SELASA, 24 NOVEMBER 2026 - DAY SHIFT</div>
+          <div class="text-center fw-bold mt-2 text-danger" style="font-size:.82rem">SELASA, 24 NOVEMBER 2026 - DAY SHIFT</div>
           <p class="form-hint mt-3 mb-0">Pratinjau mengikuti logo &amp; judul laporan secara langsung; hasil PDF A4 Portrait bisa sedikit berbeda.</p>
         </div>
       </div>

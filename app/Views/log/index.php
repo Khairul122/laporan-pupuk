@@ -1,5 +1,5 @@
 <?php
-/** Kontrak §3.12 (log). Hanya baca. */
+$aksi_nama = ['create' => 'Tambah', 'update' => 'Ubah', 'delete' => 'Hapus', 'login' => 'Masuk', 'login_gagal' => 'Gagal masuk', 'logout' => 'Keluar', 'cetak' => 'Cetak', 'export' => 'Unduh', 'ubah_password' => 'Ganti password'];
 $aksi_badge = ['create' => 'bg-green-lt', 'update' => 'bg-blue-lt', 'delete' => 'bg-red-lt', 'login' => 'bg-teal-lt', 'login_gagal' => 'bg-orange-lt', 'logout' => 'bg-secondary-lt', 'cetak' => 'bg-purple-lt', 'export' => 'bg-purple-lt'];
 ?>
 <form method="get" action="<?= e(url('/log-aktivitas')) ?>" class="card lp-filter mb-3" role="search" aria-label="Filter log aktivitas">
@@ -18,11 +18,11 @@ $aksi_badge = ['create' => 'bg-green-lt', 'update' => 'bg-blue-lt', 'delete' => 
         <label class="form-label" for="l-modul">Modul</label>
         <select id="l-modul" name="modul" class="form-select">
           <option value="">Semua</option>
-          <?php foreach ($opsi_modul as $m): ?><option value="<?= e($m) ?>"<?= ($filter['modul'] ?? '') === $m ? ' selected' : '' ?>><?= e($m) ?></option><?php endforeach; ?>
+          <?php foreach ($opsi_modul as $m): ?><option value="<?= e($m) ?>"<?= ($filter['modul'] ?? '') === $m ? ' selected' : '' ?>><?= e(ucfirst(str_replace('_', ' ', $m))) ?></option><?php endforeach; ?>
         </select>
       </div>
       <div class="col-12 col-md-2 d-flex gap-2">
-        <button type="submit" class="btn btn-primary flex-fill"><i class="ti ti-filter me-1" aria-hidden="true"></i>Terapkan</button>
+        <button type="submit" class="btn btn-primary flex-fill">Terapkan</button>
         <a href="<?= e(url('/log-aktivitas')) ?>" class="btn" aria-label="Hapus filter"><i class="ti ti-x" aria-hidden="true"></i></a>
       </div>
     </div>
@@ -40,8 +40,8 @@ $aksi_badge = ['create' => 'bg-green-lt', 'update' => 'bg-blue-lt', 'delete' => 
           <tr>
             <td data-label="Waktu" class="text-nowrap small"><?= e($l['waktu_fmt']) ?></td>
             <td data-label="Pengguna"><?= e($l['user'] ?? 'Sistem') ?></td>
-            <td data-label="Aksi"><span class="badge <?= $aksi_badge[$l['aksi']] ?? 'bg-secondary-lt' ?>"><?= e($l['aksi']) ?></span></td>
-            <td data-label="Modul"><?= e($l['modul']) ?></td>
+            <td data-label="Aksi"><span class="badge <?= $aksi_badge[$l['aksi']] ?? 'bg-secondary-lt' ?>"><?= e($aksi_nama[$l['aksi']] ?? $l['aksi']) ?></span></td>
+            <td data-label="Modul"><?= e(ucfirst(str_replace('_', ' ', $l['modul']))) ?></td>
             <td data-label="Deskripsi" class="text-wrap"><?= e($l['deskripsi']) ?></td>
             <td data-label="IP" class="small text-secondary font-monospace"><?= e($l['ip'] ?? '–') ?></td>
             <td class="td-actions">
@@ -54,8 +54,8 @@ $aksi_badge = ['create' => 'bg-green-lt', 'update' => 'bg-blue-lt', 'delete' => 
             <tr class="collapse" id="log-detail-<?= (int) $i ?>">
               <td colspan="7" class="bg-light">
                 <div class="row g-3">
-                  <div class="col-12 col-md-6"><div class="small fw-semibold mb-1">Data lama</div><pre class="lp-json m-0"><?= e($l['data_lama_json'] ?? '—') ?></pre></div>
-                  <div class="col-12 col-md-6"><div class="small fw-semibold mb-1">Data baru</div><pre class="lp-json m-0"><?= e($l['data_baru_json'] ?? '—') ?></pre></div>
+                  <div class="col-12 col-md-6"><div class="small fw-semibold mb-1">Data lama</div><pre class="lp-json m-0"><?= e($l['data_lama_json'] ?? '-') ?></pre></div>
+                  <div class="col-12 col-md-6"><div class="small fw-semibold mb-1">Data baru</div><pre class="lp-json m-0"><?= e($l['data_baru_json'] ?? '-') ?></pre></div>
                 </div>
               </td>
             </tr>

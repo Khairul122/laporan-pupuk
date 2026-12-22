@@ -50,7 +50,6 @@ class Auth
         Session::start();
         Session::regenerate();
 
-        // Inisial nama untuk avatar
         $words = preg_split('/\s+/', trim($user['nama'] ?? 'User'));
         $inisial = '';
         foreach (array_slice($words, 0, 2) as $w) {

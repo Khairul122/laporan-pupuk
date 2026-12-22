@@ -25,11 +25,6 @@ class StokService
         $this->kompartemenRepo = $kompartemenRepo ?? new KompartemenRepository();
     }
 
-    /**
-     * Memastikan stok global jenis pupuk cukup.
-     *
-     * @throws StokTidakCukupException
-     */
     public function assertCukup(int $jenisPupukId, string $jumlahDibutuhkan): void
     {
         $sisa = $this->stokRepo->getSisa($jenisPupukId);
@@ -41,11 +36,6 @@ class StokService
         }
     }
 
-    /**
-     * Memastikan saldo kompartemen cukup (BR-17). Dipanggil setelah lockForUpdate.
-     *
-     * @throws StokTidakCukupException
-     */
     public function assertKompartemenCukup(int $kompartemenId, string $jumlahDibutuhkan): void
     {
         $sisa = $this->stokRepo->getSisaKompartemen($kompartemenId);
@@ -108,6 +98,7 @@ class StokService
                 'warna'            => (string) ($r['warna'] ?? '#206bc4'),
                 'total_masuk_fmt'  => format_angka($r['total_masuk']),
                 'total_keluar_fmt' => format_angka($r['total_keluar']),
+                'sisa'             => $sisa,
                 'sisa_fmt'         => format_angka($sisa),
                 'stok_minimum_fmt' => format_angka($stokMin),
                 'status'           => $status,

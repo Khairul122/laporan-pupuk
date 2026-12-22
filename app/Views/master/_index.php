@@ -1,18 +1,15 @@
 <?php
-/**
- * Daftar master bersama (kontrak §3.7). Butuh $rows, $resource, $csrf_field.
- * Set sebelum include: $master = ['label'=>'Jenis pupuk', 'icon'=>'ti ti-…', 'has_active'=>bool, 'extra'=>bool (kolom jenis pupuk)]
- */
 $base = '/master/' . $resource;
 ?>
 <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
-  <p class="text-secondary m-0 me-auto">Data yang sudah dipakai transaksi tidak bisa dihapus<?= $master['has_active'] ? ' — nonaktifkan saja agar tidak muncul di form input' : '' ?>.</p>
+  <p class="text-secondary m-0 me-auto">Data yang sudah dipakai transaksi tidak bisa dihapus<?= $master['has_active'] ? ', nonaktifkan saja agar tidak muncul di form input' : '' ?></p>
   <a href="<?= e(url($base . '/create')) ?>" class="btn btn-primary"><i class="ti ti-plus me-1" aria-hidden="true"></i>Tambah <?= e(strtolower($master['label'])) ?></a>
 </div>
 <div class="card">
   <?php if ($rows): ?>
+  <div class="lp-alat"><?php $alat_target = '#tabel-master'; $alat_label = 'Cari kode atau nama'; require __DIR__ . '/../partials/cari-tabel.php'; ?></div>
   <div class="table-responsive">
-    <table class="table table-vcenter card-table table-hover table-mobile-cards">
+    <table class="table table-vcenter card-table table-hover table-mobile-cards" id="tabel-master">
       <caption class="visually-hidden">Daftar <?= e($master['label']) ?></caption>
       <thead>
         <tr>

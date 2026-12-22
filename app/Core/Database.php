@@ -44,13 +44,6 @@ class Database
         return self::$instance;
     }
 
-    /**
-     * Jalankan callback dalam transaksi database.
-     *
-     * @template T
-     * @param callable(PDO): T $callback
-     * @return T
-     */
     public static function transaction(callable $callback): mixed
     {
         $pdo = self::getConnection();

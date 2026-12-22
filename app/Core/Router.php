@@ -70,7 +70,6 @@ class Router
         }
 
         if ($matchedRoute === null) {
-            // Periksa jika method not allowed
             foreach ($this->routes as $route) {
                 $pattern = $this->compilePattern($route['path']);
                 if (preg_match($pattern, $reqPath)) {
@@ -82,7 +81,6 @@ class Router
             throw new NotFoundException("Rute [$reqPath] tidak ditemukan.");
         }
 
-        // Jalankan pipeline middleware
         $middlewareList = $matchedRoute['middleware'];
         $handler = $matchedRoute['handler'];
 
@@ -104,7 +102,6 @@ class Router
             }
         };
 
-        // Rangkai middleware dari belakang
         $runner = $pipeline;
         for ($i = count($middlewareList) - 1; $i >= 0; $i--) {
             $mwName = $middlewareList[$i];
@@ -126,7 +123,6 @@ class Router
 
     private function compilePattern(string $path): string
     {
-        // Ubah {id:\d+} atau {token:[a-f0-9]{64}} atau {name} menjadi regex named groups
         $pattern = preg_replace_callback('/\{([a-zA-Z0-9_]+)(?::([^\}]+))?\}/', function ($matches) {
             $name = $matches[1];
             $reg = $matches[2] ?? '[^/]+';

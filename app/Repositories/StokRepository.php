@@ -8,9 +8,6 @@ use App\Core\Database;
 
 class StokRepository
 {
-    /**
-     * Hitung sisa stok jenis pupuk saat ini (total_masuk - total_keluar).
-     */
     public function getSisa(int $jenisPupukId): string
     {
         $pdo = Database::getConnection();
@@ -20,9 +17,6 @@ class StokRepository
         return $val !== false && $val !== null ? (string) $val : '0.00';
     }
 
-    /**
-     * Hitung sisa stok per kompartemen saat ini.
-     */
     public function getSisaKompartemen(int $kompartemenId): string
     {
         $pdo = Database::getConnection();
@@ -32,9 +26,6 @@ class StokRepository
         return $val !== false && $val !== null ? (string) $val : '0.00';
     }
 
-    /**
-     * Daftar sisa stok seluruh kompartemen aktif untuk 1 jenis pupuk.
-     */
     public function getSisaKompartemenList(int $jenisPupukId): array
     {
         $pdo = Database::getConnection();
@@ -61,9 +52,6 @@ class StokRepository
         return $out;
     }
 
-    /**
-     * Hitung saldo kompartemen sampai dengan (tanggal, shift) sesuai BR-16.
-     */
     public function getSisaKompartemenSampai(int $kompartemenId, string $tanggal, string $shift): string
     {
         $pdo = Database::getConnection();
@@ -86,9 +74,6 @@ class StokRepository
         return bcsub($in, bcadd($out, $ship, 2), 2);
     }
 
-    /**
-     * Ambil semua kompartemen aktif jenis pupuk beserta saldo sampai (tanggal, shift).
-     */
     public function getSisaKompartemenMapSampai(int $jenisPupukId, string $tanggal, string $shift): array
     {
         $pdo = Database::getConnection();
@@ -105,9 +90,6 @@ class StokRepository
         return $map;
     }
 
-    /**
-     * Ambil ringkasan seluruh stok pupuk (dari view v_stok_pupuk).
-     */
     public function getRingkasan(): array
     {
         $pdo = Database::getConnection();
@@ -118,9 +100,6 @@ class StokRepository
         return $pdo->query($sql)->fetchAll() ?: [];
     }
 
-    /**
-     * Hitung saldo stok sebelum tanggal tertentu (untuk kartu stok atau saldo awal periode).
-     */
     public function getSaldoSebelum(int $jenisPupukId, string $tanggal): string
     {
         $pdo = Database::getConnection();
@@ -145,9 +124,37 @@ class StokRepository
         return bcsub($in, bcadd($out, $ship, 2), 2);
     }
 
-    /**
-     * Ambil mutasi masuk dan keluar berurutan untuk Kartu Stok dalam periode tertentu.
-     */
+    public function sumKeluarByJenisBetween(string $mulai, string $selesai): array
+    {
+        $total = [];
+        foreach ($this->getKeluarHarian($mulai, $selesai) as $r) {
+            $jid = (int) $r['jenis_pupuk_id'];
+            $total[$jid] = bcadd($total[$jid] ?? '0.00', (string) $r['total'], 2);
+        }
+        return $total;
+    }
+
+    public function getKeluarHarian(string $mulai, string $selesai): array
+    {
+        $pdo = Database::getConnection();
+        $sql = "SELECT k.tanggal, k.jenis_pupuk_id, SUM(k.jumlah) AS total
+                FROM (
+                    SELECT tanggal, jenis_pupuk_id, jumlah
+                    FROM pengeluaran
+                    WHERE tanggal BETWEEN ? AND ?
+                    UNION ALL
+                    SELECT lkm.tanggal, lk.jenis_pupuk_id, lkm.muat_ton
+                    FROM loading_kapal_muat lkm
+                    JOIN loading_kapal lk ON lk.id = lkm.loading_kapal_id
+                    WHERE lkm.tanggal BETWEEN ? AND ?
+                ) k
+                GROUP BY k.tanggal, k.jenis_pupuk_id
+                ORDER BY k.tanggal ASC";
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute([$mulai, $selesai, $mulai, $selesai]);
+        return $stmt->fetchAll() ?: [];
+    }
+
     public function getMutasiKartuStok(int $jenisPupukId, string $mulai, string $selesai): array
     {
         $pdo = Database::getConnection();

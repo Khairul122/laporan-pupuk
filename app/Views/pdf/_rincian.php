@@ -1,4 +1,3 @@
-<?php /** Rincian transaksi (harian & bulanan). <thead> berulang otomatis di mPDF. */ ?>
 <h3>A. Rincian Pengeluaran</h3>
 <table class="data" repeat_header="1">
   <thead>

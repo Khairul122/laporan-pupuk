@@ -1,6 +1,3 @@
-<?php
-/** Kontrak §3.5 + §3.1 v2 (index). Admin saja. */
-?>
 <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
   <p class="text-secondary m-0 me-auto">Penerimaan pupuk ke gudang/tangki per shift dan kompartemen. Perubahan ditolak bila membuat sisa stok minus.</p>
   <a href="<?= e(url('/stok-masuk/create')) ?>" class="btn btn-primary"><i class="ti ti-plus me-1" aria-hidden="true"></i>Tambah stok masuk</a>
@@ -16,12 +13,12 @@
         <select id="f-jenis" name="jenis_pupuk_id" class="form-select">
           <option value="">Semua jenis</option>
           <?php foreach ($opsi_jenis as $o): ?>
-            <option value="<?= (int) $o['id'] ?>"<?= (int) ($filter['jenis_pupuk_id'] ?? 0) === (int) $o['id'] ? ' selected' : '' ?>><?= e($o['kode'] . ' — ' . $o['nama']) ?></option>
+            <option value="<?= (int) $o['id'] ?>"<?= (int) ($filter['jenis_pupuk_id'] ?? 0) === (int) $o['id'] ? ' selected' : '' ?>><?= e($o['kode'] . ' - ' . $o['nama']) ?></option>
           <?php endforeach; ?>
         </select>
       </div>
       <div class="col-12 col-md-3 d-flex gap-2">
-        <button type="submit" class="btn btn-primary flex-fill"><i class="ti ti-filter me-1" aria-hidden="true"></i>Terapkan</button>
+        <button type="submit" class="btn btn-primary flex-fill">Terapkan</button>
         <a href="<?= e(url('/stok-masuk')) ?>" class="btn" aria-label="Hapus filter"><i class="ti ti-x" aria-hidden="true"></i></a>
       </div>
     </div>
@@ -35,9 +32,9 @@
       <caption class="visually-hidden">Daftar stok masuk</caption>
       <thead>
         <tr>
-          <th scope="col">Tanggal &amp; Shift</th>
+          <th scope="col">Tanggal &amp; shift</th>
           <th scope="col">No. bukti</th>
-          <th scope="col">Jenis &amp; Kompartemen</th>
+          <th scope="col">Jenis &amp; kompartemen</th>
           <th scope="col" class="text-end">Jumlah</th>
           <th scope="col">Sumber</th>
           <th scope="col">Keterangan</th>
@@ -49,12 +46,12 @@
         <?php foreach ($rows as $r): ?>
           <?php $shiftCode = $r['shift'] ?? 'DAY'; ?>
           <tr>
-            <td data-label="Tanggal &amp; Shift" class="text-nowrap">
+            <td data-label="Tanggal &amp; shift" class="text-nowrap">
               <div><?= e($r['tanggal_fmt']) ?></div>
-              <span class="badge <?= $shiftCode === 'NIGHT' ? 'bg-indigo-lt' : 'bg-amber-lt' ?> mt-1"><?= e($r['shift_label'] ?? ($shiftCode === 'NIGHT' ? 'Night Shift' : 'Day Shift')) ?></span>
+              <span class="badge lp-badge-netral mt-1"><?= e($r['shift_label'] ?? ($shiftCode === 'NIGHT' ? 'Swing Shift' : 'Day Shift')) ?></span>
             </td>
             <td data-label="No. bukti"><?= $r['nomor_bukti'] !== null && $r['nomor_bukti'] !== '' ? e($r['nomor_bukti']) : '<span class="text-secondary">–</span>' ?></td>
-            <td data-label="Jenis &amp; Kompartemen">
+            <td data-label="Jenis &amp; kompartemen">
               <div><span class="lp-dot" style="--jenis: <?= e($r['warna']) ?>" aria-hidden="true"></span><?= e($r['jenis_nama']) ?></div>
               <?php if (!empty($r['kompartemen_nama'])): ?>
                 <div class="small text-secondary mt-1"><i class="ti ti-box me-1" aria-hidden="true"></i><?= e($r['kompartemen_nama']) ?></div>

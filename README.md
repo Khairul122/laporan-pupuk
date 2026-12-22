@@ -58,6 +58,7 @@ Aplikasi web manajemen stok masuk, pengeluaran, loading kapal, serta pelaporan h
    Buat database baru bernama `db_laporan_pupuk`, lalu impor skema utama:
    ```bash
    mysql -u root -p db_laporan_pupuk < docs/database.sql
+   mysql -u root -p db_laporan_pupuk < docs/migrasi-excel-2026.sql
    ```
    *(Opsional)* Jika ingin mengisi data contoh v2 tambahan, impor juga:
    ```bash

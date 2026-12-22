@@ -47,11 +47,12 @@ class DashboardService
         $startMonth = date('Y-m-01');
         $endMonth = date('Y-m-t');
 
-        // 1. Stok Cards
         $activeJenis = $this->jenisRepo->allActive();
+        usort($activeJenis, fn(array $a, array $b): int => (int) $a['id'] <=> (int) $b['id']);
         $masukBulanIni = $this->masukRepo->sumByJenisBetween($startMonth, $endMonth);
-        $keluarHariIni = $this->pengeluaranRepo->sumByJenisBetween($today, $today);
-        $keluarBulanIni = $this->pengeluaranRepo->sumByJenisBetween($startMonth, $endMonth);
+        $keluarHariIni = $this->stokRepo->sumKeluarByJenisBetween($today, $today);
+        $lini1HariIni = $this->pengeluaranRepo->sumByJenisBetween($today, $today);
+        $keluarBulanIni = $this->stokRepo->sumKeluarByJenisBetween($startMonth, $endMonth);
 
         $stokCards = [];
         foreach ($activeJenis as $j) {
@@ -89,7 +90,6 @@ class DashboardService
             ];
         }
 
-        // 2. Ringkasan
         $lokasiAktifCount = count($this->lokasiRepo->allActive());
         $ringkasan = [
             'transaksi_hari_ini'   => $this->pengeluaranRepo->countToday(),
@@ -98,18 +98,14 @@ class DashboardService
             'input_saya_hari_ini'  => $this->pengeluaranRepo->countTodayByUser($userId),
         ];
 
-        // 3. Chart Tren 30 Hari (ApexCharts Area)
         $chartTren = $this->buildChartTren($activeJenis);
 
-        // 4. Chart Lokasi (ApexCharts Bar)
         $chartLokasi = $this->buildChartLokasi($activeJenis);
 
-        // 5. Chart Keperluan (ApexCharts Donat per jenis pupuk)
         $chartKeperluan = $this->buildChartKeperluan();
         $chartKeperluanPerJenis = $this->buildChartKeperluanPerJenis($activeJenis);
 
-        // 6. Pengeluaran Terbaru (5 baris)
-        $recentRows = $this->pengeluaranRepo->getRecent(5);
+        $recentRows = $this->pengeluaranRepo->getRecent(6);
         $pengeluaranTerbaru = [];
         foreach ($recentRows as $r) {
             $pengeluaranTerbaru[] = [
@@ -140,7 +136,6 @@ class DashboardService
         ];
         $bulanLabel = ($namaBulan[(int) date('n')] ?? '') . ' ' . date('Y');
 
-        // 7. Ringkasan Lini I Hari Ini & Kapal Aktif (v2)
         $npkId = null;
         $h2o2Id = null;
         foreach ($activeJenis as $aj) {
@@ -158,8 +153,8 @@ class DashboardService
 
         $ringkasanLini1 = [
             'tanggal_fmt'         => tanggal_indo($today),
-            'npk_hari_ini_fmt'    => format_angka($npkId !== null ? ($keluarHariIni[$npkId] ?? '0.00') : '0.00'),
-            'h2o2_hari_ini_fmt'   => format_angka($h2o2Id !== null ? ($keluarHariIni[$h2o2Id] ?? '0.00') : '0.00'),
+            'npk_hari_ini_fmt'    => format_angka($npkId !== null ? ($lini1HariIni[$npkId] ?? '0.00') : '0.00'),
+            'h2o2_hari_ini_fmt'   => format_angka($h2o2Id !== null ? ($lini1HariIni[$h2o2Id] ?? '0.00') : '0.00'),
             'total_truk_hari_ini' => $totalTrukToday,
         ];
 
@@ -200,16 +195,14 @@ class DashboardService
         $categories = [];
         $dateMap = [];
 
-        // 30 hari ke belakang sampai hari ini
         for ($i = 29; $i >= 0; $i--) {
             $tgl = date('Y-m-d', strtotime("-{$i} days"));
             $categories[] = tanggal_indo($tgl, true);
             $dateMap[$tgl] = 29 - $i;
         }
 
-        $dailyData = $this->pengeluaranRepo->getDailyTrend(30);
+        $dailyData = $this->stokRepo->getKeluarHarian(date('Y-m-d', strtotime('-29 days')), date('Y-m-d'));
 
-        // Susun data per jenis
         $series = [];
         foreach ($activeJenis as $j) {
             $jid = (int) $j['id'];
@@ -239,7 +232,6 @@ class DashboardService
     {
         $lokasiData = $this->pengeluaranRepo->getByLokasiCurrentMonth();
 
-        // Kumpulkan daftar lokasi unik
         $categories = [];
         foreach ($lokasiData as $row) {
             if (!in_array($row['lokasi_nama'], $categories, true)) {

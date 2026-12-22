@@ -24,10 +24,10 @@ class StokController extends Controller
     public function index(Request $request): Response
     {
         return $this->view('stok.index', [
-            'page_title'  => 'Sisa Stok Pupuk',
+            'page_title'  => 'Stok',
             'breadcrumbs' => [
                 ['label' => 'Dashboard', 'url' => url('/dashboard')],
-                ['label' => 'Sisa Stok', 'url' => null],
+                ['label' => 'Sisa stok', 'url' => null],
             ],
             'stok_rows'   => $this->service->getRingkasanRows(),
             'is_admin'    => Auth::isAdmin(),
@@ -55,11 +55,11 @@ class StokController extends Controller
         $kartuData = $this->service->getKartuStokData($jenisId, $mulai, $selesai);
 
         return $this->view('stok.kartu', [
-            'page_title'       => 'Kartu Stok Pupuk',
+            'page_title'       => 'Kartu stok',
             'breadcrumbs'      => [
                 ['label' => 'Dashboard', 'url' => url('/dashboard')],
-                ['label' => 'Sisa Stok', 'url' => url('/stok')],
-                ['label' => 'Kartu Stok', 'url' => null],
+                ['label' => 'Sisa stok', 'url' => url('/stok')],
+                ['label' => 'Kartu stok', 'url' => null],
             ],
             'filter'           => [
                 'jenis_pupuk_id' => $jenisId,

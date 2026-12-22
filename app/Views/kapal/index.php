@@ -1,11 +1,10 @@
 <?php
-/** Kontrak §3.3 v2 (kapal/index). */
 $f_status = (string) ($filter['status'] ?? '');
 $f_q = (string) ($filter['q'] ?? '');
 $f_active = $f_status !== '' || $f_q !== '';
 ?>
 <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
-  <p class="text-secondary m-0 me-auto">Pantau pengapalan PDS via kapal, progres muat harian, kumulatif, dan sisa balance muatan.</p>
+  <p class="text-secondary m-0 me-auto">Pantau pengapalan PDS via kapal, progres muat harian, kumulatif, dan sisa balance muatan</p>
   <?php if (!empty($is_admin)): ?>
     <a href="<?= e(url('/kapal/create')) ?>" class="btn btn-primary"><i class="ti ti-plus me-1" aria-hidden="true"></i>Tambah pengapalan</a>
   <?php endif; ?>
@@ -18,8 +17,8 @@ $f_active = $f_status !== '' || $f_q !== '';
         <label class="form-label" for="f-status">Status</label>
         <select id="f-status" name="status" class="form-select">
           <option value="">Semua status</option>
-          <option value="CONTINUED"<?= $f_status === 'CONTINUED' ? ' selected' : '' ?>>CONTINUED (Berjalan)</option>
-          <option value="FINISHED"<?= $f_status === 'FINISHED' ? ' selected' : '' ?>>FINISHED (Selesai)</option>
+          <option value="CONTINUED"<?= $f_status === 'CONTINUED' ? ' selected' : '' ?>>Berjalan</option>
+          <option value="FINISHED"<?= $f_status === 'FINISHED' ? ' selected' : '' ?>>Selesai</option>
         </select>
       </div>
       <div class="col-12 col-md-5">
@@ -30,7 +29,7 @@ $f_active = $f_status !== '' || $f_q !== '';
         </div>
       </div>
       <div class="col-12 col-md-3 d-flex gap-2">
-        <button type="submit" class="btn btn-primary flex-fill"><i class="ti ti-filter me-1" aria-hidden="true"></i>Terapkan</button>
+        <button type="submit" class="btn btn-primary flex-fill">Terapkan</button>
         <?php if ($f_active): ?>
           <a href="<?= e(url('/kapal')) ?>" class="btn" aria-label="Hapus filter"><i class="ti ti-x" aria-hidden="true"></i></a>
         <?php endif; ?>
@@ -46,7 +45,7 @@ $f_active = $f_status !== '' || $f_q !== '';
       <caption class="visually-hidden">Daftar loading kapal</caption>
       <thead>
         <tr>
-          <th scope="col">Kapal &amp; Tujuan</th>
+          <th scope="col">Kapal &amp; tujuan</th>
           <th scope="col">Produk</th>
           <th scope="col" class="text-end">Party (Ton)</th>
           <th scope="col" class="text-end">Kumulatif</th>
@@ -60,10 +59,10 @@ $f_active = $f_status !== '' || $f_q !== '';
         <?php foreach ($rows as $r): ?>
           <?php $isFin = ($r['status'] ?? '') === 'FINISHED'; ?>
           <tr>
-            <td data-label="Kapal &amp; Tujuan">
+            <td data-label="Kapal &amp; tujuan">
               <a href="<?= e(url('/kapal/' . (int) $r['id'])) ?>" class="fw-semibold text-reset"><?= e($r['nama_kapal']) ?></a>
               <div class="small text-secondary"><?= e($r['gudang_tujuan']) ?></div>
-              <div class="small text-secondary"><?= e($r['dermaga']) ?> · Mulai <?= e($r['tanggal_mulai_fmt']) ?></div>
+              <div class="small text-secondary"><?= e($r['dermaga']) ?>, mulai <?= e($r['tanggal_mulai_fmt']) ?></div>
             </td>
             <td data-label="Produk">
               <span class="badge bg-primary-lt"><?= e($r['jenis_kode']) ?></span>
@@ -80,11 +79,11 @@ $f_active = $f_status !== '' || $f_q !== '';
               </div>
             </td>
             <td data-label="Status">
-              <span class="badge <?= $isFin ? 'bg-green-lt' : 'bg-amber-lt' ?>"><?= e($r['status']) ?></span>
+              <span class="badge <?= $isFin ? 'bg-green-lt' : 'bg-blue-lt' ?>"><?= $isFin ? 'Selesai' : 'Berjalan' ?></span>
             </td>
             <td class="td-actions text-nowrap">
               <a href="<?= e(url('/kapal/' . (int) $r['id'])) ?>" class="btn btn-sm btn-primary">
-                <i class="ti ti-ship me-1" aria-hidden="true"></i>Detail &amp; Muat
+                <i class="ti ti-ship me-1" aria-hidden="true"></i>Buka
               </a>
               <?php if (!empty($r['can_edit'])): ?>
                 <a href="<?= e(url('/kapal/' . (int) $r['id'] . '/edit')) ?>" class="btn btn-sm btn-icon btn-ghost-primary" aria-label="Ubah <?= e($r['nama_kapal']) ?>" title="Ubah"><i class="ti ti-pencil" aria-hidden="true"></i></a>

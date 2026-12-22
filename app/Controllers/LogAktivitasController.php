@@ -69,10 +69,10 @@ class LogAktivitasController extends Controller
         $baseUrl = url('/log-aktivitas') . (!empty($queryParams) ? '?' . http_build_query($queryParams) : '');
 
         return $this->view('log.index', [
-            'page_title'  => 'Log Aktivitas Pengguna',
+            'page_title'  => 'Log aktivitas',
             'breadcrumbs' => [
                 ['label' => 'Dashboard', 'url' => url('/dashboard')],
-                ['label' => 'Log Aktivitas', 'url' => null],
+                ['label' => 'Log aktivitas', 'url' => null],
             ],
             'rows'        => $rows,
             'filter'      => $filter,

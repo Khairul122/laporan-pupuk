@@ -20,18 +20,15 @@ class Request
         $this->post = $_POST;
         $this->files = $_FILES;
 
-        // Tentukan method (mendukung _method spoofing untuk PUT/PATCH/DELETE)
         $method = strtoupper($this->server['REQUEST_METHOD'] ?? 'GET');
         if ($method === 'POST' && isset($this->post['_method'])) {
             $method = strtoupper((string) $this->post['_method']);
         }
         $this->method = $method;
 
-        // Normalisasi path URI
         $uri = parse_url($this->server['REQUEST_URI'] ?? '/', PHP_URL_PATH);
         $uri = rawurldecode($uri ?: '/');
 
-        // Deteksi sub-direktori (mis. /laporan-pupuk atau /laporan-pupuk/public)
         $scriptDir = str_replace('\\', '/', dirname($this->server['SCRIPT_NAME'] ?? ''));
         if ($scriptDir !== '/' && $scriptDir !== '.' && $scriptDir !== '') {
             if (str_starts_with($uri, $scriptDir)) {
@@ -43,7 +40,6 @@ class Request
                 }
             }
         }
-        // Hapus prefix /public bila masih ada
         if (str_starts_with($uri, '/public')) {
             $uri = substr($uri, 7);
         }
@@ -96,7 +92,7 @@ class Request
 
     public function ip(): string
     {
-        return (string) ($this->server['HTTP_X_FORWARDED_FOR'] ?? $this->server['REMOTE_ADDR'] ?? '127.0.0.1');
+        return (string) ($this->server['REMOTE_ADDR'] ?? '127.0.0.1');
     }
 
     public function userAgent(): string

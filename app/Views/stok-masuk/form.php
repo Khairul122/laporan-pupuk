@@ -1,10 +1,9 @@
 <?php
-/** Kontrak §3.5 + §3.1 v2 (form). */
 require __DIR__ . '/../partials/form-helpers.php';
 $v_jenis = (int) old('jenis_pupuk_id', $item['jenis_pupuk_id'] ?? 0);
 $v_shift = (string) old('shift', $item['shift'] ?? 'DAY');
 $v_komp = (int) old('kompartemen_id', $item['kompartemen_id'] ?? 0);
-$opsi_shift = $opsi_shift ?? [['value' => 'DAY', 'label' => 'Day Shift'], ['value' => 'NIGHT', 'label' => 'Night Shift']];
+$opsi_shift = $opsi_shift ?? [['value' => 'DAY', 'label' => 'Day Shift'], ['value' => 'NIGHT', 'label' => 'Swing Shift']];
 $opsi_komp_map = $opsi_kompartemen_by_jenis ?? [];
 ?>
 <div class="row justify-content-center">
@@ -12,7 +11,7 @@ $opsi_komp_map = $opsi_kompartemen_by_jenis ?? [];
     <?php require __DIR__ . '/../partials/form-errors.php'; ?>
     <form method="post" action="<?= e($action_url) ?>" class="card" novalidate data-once>
       <?= $csrf_field ?>
-      <div class="card-header"><h2 class="card-title"><i class="ti ti-package-import" aria-hidden="true"></i><?= $mode === 'edit' ? 'Ubah stok masuk' : 'Tambah stok masuk' ?></h2></div>
+      <div class="card-header"><h2 class="card-title"><?= $mode === 'edit' ? 'Ubah stok masuk' : 'Tambah stok masuk' ?></h2></div>
       <div class="card-body">
         <div class="row g-3">
           <div class="col-12 col-md-4">
@@ -38,23 +37,23 @@ $opsi_komp_map = $opsi_kompartemen_by_jenis ?? [];
             <label class="form-label" for="jenis_pupuk_id">Jenis pupuk <span class="req" aria-hidden="true">*</span></label>
             <select id="jenis_pupuk_id" name="jenis_pupuk_id" class="form-select<?= $inv('jenis_pupuk_id') ?>" required
                     data-jenis-master="true"<?= $aria('jenis_pupuk_id') ?>>
-              <option value="">— Pilih jenis pupuk —</option>
+              <option value="">Pilih jenis pupuk</option>
               <?php foreach ($opsi_jenis as $o): ?>
-                <option value="<?= (int) $o['id'] ?>"<?= $v_jenis === (int) $o['id'] ? ' selected' : '' ?>><?= e($o['kode'] . ' — ' . $o['nama'] . ' (' . $o['satuan'] . ')') ?></option>
+                <option value="<?= (int) $o['id'] ?>"<?= $v_jenis === (int) $o['id'] ? ' selected' : '' ?>><?= e($o['kode'] . ' - ' . $o['nama'] . ' (' . $o['satuan'] . ')') ?></option>
               <?php endforeach; ?>
             </select>
             <?= $ferr('jenis_pupuk_id') ?>
           </div>
           <div class="col-12 col-md-6">
-            <label class="form-label" for="kompartemen_id">Kompartemen / Tangki <span class="req" aria-hidden="true">*</span></label>
+            <label class="form-label" for="kompartemen_id">Kompartemen / tangki <span class="req" aria-hidden="true">*</span></label>
             <select id="kompartemen_id" name="kompartemen_id" class="form-select<?= $inv('kompartemen_id') ?>" required
                     data-kompartemen-map="<?= e(json_encode($opsi_komp_map, JSON_UNESCAPED_UNICODE)) ?>"
                     data-selected-kompartemen="<?= (int) $v_komp ?>"<?= $aria('kompartemen_id') ?>>
-              <option value="">— Pilih kompartemen —</option>
+              <option value="">Pilih kompartemen</option>
               <?php if ($v_jenis > 0 && !empty($opsi_komp_map[$v_jenis])): ?>
                 <?php foreach ($opsi_komp_map[$v_jenis] as $k): ?>
                   <option value="<?= (int) $k['id'] ?>"<?= $v_komp === (int) $k['id'] ? ' selected' : '' ?>>
-                    <?= e(!empty($k['grup_nama']) ? $k['grup_nama'] . ' — ' . $k['nama'] : $k['nama']) ?>
+                    <?= e(!empty($k['grup_nama']) ? $k['grup_nama'] . ' - ' . $k['nama'] : $k['nama']) ?>
                   </option>
                 <?php endforeach; ?>
               <?php endif; ?>
@@ -81,7 +80,7 @@ $opsi_komp_map = $opsi_kompartemen_by_jenis ?? [];
       </div>
       <div class="card-footer d-flex flex-wrap gap-2 justify-content-end">
         <a href="<?= e(url('/stok-masuk')) ?>" class="btn">Batal</a>
-        <button type="submit" class="btn btn-primary"><i class="ti ti-device-floppy me-1" aria-hidden="true"></i>Simpan</button>
+        <button type="submit" class="btn btn-primary">Simpan</button>
       </div>
     </form>
   </div>

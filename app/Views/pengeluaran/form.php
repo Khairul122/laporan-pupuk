@@ -1,12 +1,11 @@
 <?php
-/** Kontrak §3.4 + §3.2 v2 (create & edit). Sisa stok live via fetch $stok_api_url + id. */
 require __DIR__ . '/../partials/form-helpers.php';
 $v_jenis = (int) old('jenis_pupuk_id', $item['jenis_pupuk_id'] ?? 0);
 $v_shift = (string) old('shift', $item['shift'] ?? 'DAY');
 $v_komp = (int) old('kompartemen_id', $item['kompartemen_id'] ?? 0);
 $v_kategori = (string) old('kategori_pengeluaran', $item['kategori_pengeluaran'] ?? 'PINDAH_STOK_TRUK');
 $v_lokasi = (int) old('lokasi_id', $item['lokasi_id'] ?? 0);
-$opsi_shift = $opsi_shift ?? [['value' => 'DAY', 'label' => 'Day Shift'], ['value' => 'NIGHT', 'label' => 'Night Shift']];
+$opsi_shift = $opsi_shift ?? [['value' => 'DAY', 'label' => 'Day Shift'], ['value' => 'NIGHT', 'label' => 'Swing Shift']];
 $opsi_komp_map = $opsi_kompartemen_by_jenis ?? [];
 $opsi_kat_map = $opsi_kategori_by_jenis ?? [];
 ?>
@@ -41,12 +40,12 @@ $opsi_kat_map = $opsi_kategori_by_jenis ?? [];
             <label class="form-label" for="jenis_pupuk_id">Jenis pupuk <span class="req" aria-hidden="true">*</span></label>
             <select id="jenis_pupuk_id" name="jenis_pupuk_id" class="form-select<?= $inv('jenis_pupuk_id') ?>" required
                     data-stok-api="<?= e($stok_api_url) ?>" data-jenis-master="true"<?= $aria('jenis_pupuk_id') ?>>
-              <option value="">— Pilih jenis pupuk —</option>
+              <option value="">Pilih jenis pupuk</option>
               <?php foreach ($opsi_jenis as $o): ?>
                 <option value="<?= (int) $o['id'] ?>" data-kode="<?= e($o['kode']) ?>" data-satuan="<?= e($o['satuan']) ?>"
                         data-sisa="<?= e($o['sisa']) ?>" data-sisa-fmt="<?= e($o['sisa_fmt']) ?>"
                         data-status="<?= (float) $o['sisa'] <= 0 ? 'habis' : 'aman' ?>"<?= $v_jenis === (int) $o['id'] ? ' selected' : '' ?>>
-                  <?= e($o['kode'] . ' — ' . $o['nama']) ?>
+                  <?= e($o['kode'] . ' - ' . $o['nama']) ?>
                 </option>
               <?php endforeach; ?>
             </select>
@@ -58,7 +57,7 @@ $opsi_kat_map = $opsi_kategori_by_jenis ?? [];
             <select id="kompartemen_id" name="kompartemen_id" class="form-select<?= $inv('kompartemen_id') ?>" required
                     data-kompartemen-map="<?= e(json_encode($opsi_komp_map, JSON_UNESCAPED_UNICODE)) ?>"
                     data-selected-kompartemen="<?= (int) $v_komp ?>"<?= $aria('kompartemen_id') ?>>
-              <option value="">— Pilih kompartemen —</option>
+              <option value="">Pilih kompartemen</option>
               <?php if ($v_jenis > 0 && !empty($opsi_komp_map[$v_jenis])): ?>
                 <?php foreach ($opsi_komp_map[$v_jenis] as $k): ?>
                   <option value="<?= (int) $k['id'] ?>" data-sisa="<?= e($k['sisa'] ?? '0') ?>" data-sisa-fmt="<?= e($k['sisa_fmt'] ?? '0,00') ?>"<?= $v_komp === (int) $k['id'] ? ' selected' : '' ?>>
@@ -95,7 +94,7 @@ $opsi_kat_map = $opsi_kategori_by_jenis ?? [];
                 <strong data-sisa>–</strong>
                 <div class="small text-secondary mt-1" id="stok-live-komp" hidden>Kompartemen dipilih: <strong class="text-body" data-sisa-komp>–</strong></div>
               </div>
-              <div class="ms-auto small text-secondary d-none d-sm-block text-end">Info saja — stok kompartemen dicek ulang<br>saat data disimpan.</div>
+              <div class="ms-auto small text-secondary d-none d-sm-block text-end">Hanya info, stok kompartemen dicek ulang<br>saat data disimpan.</div>
             </div>
           </div>
 
@@ -120,13 +119,13 @@ $opsi_kat_map = $opsi_kategori_by_jenis ?? [];
           </div>
 
           <div class="col-12 col-md-6">
-            <label class="form-label" for="lokasi_id">Lokasi / Tujuan <span class="req" aria-hidden="true">*</span></label>
+            <label class="form-label" for="lokasi_id">Lokasi / tujuan <span class="req" aria-hidden="true">*</span></label>
             <select id="lokasi_id" name="lokasi_id" class="form-select<?= $inv('lokasi_id') ?>" required<?= $aria('lokasi_id') ?>>
-              <option value="">— Pilih lokasi —</option>
+              <option value="">Pilih lokasi</option>
               <?php foreach ($opsi_lokasi as $o): ?>
                 <option value="<?= (int) $o['id'] ?>" data-wilayah="<?= e($o['wilayah'] ?? 'LAINNYA') ?>"
                         data-jenis="<?= (int) ($o['jenis_pupuk_id'] ?? 0) ?>"<?= $v_lokasi === (int) $o['id'] ? ' selected' : '' ?>>
-                  <?= e((!empty($o['wilayah']) && $o['wilayah'] !== 'LAINNYA' ? '[' . $o['wilayah'] . '] ' : '') . $o['kode'] . ' — ' . $o['nama']) ?>
+                  <?= e((!empty($o['wilayah']) && $o['wilayah'] !== 'LAINNYA' ? '[' . $o['wilayah'] . '] ' : '') . $o['kode'] . ' - ' . $o['nama']) ?>
                 </option>
               <?php endforeach; ?>
             </select>
@@ -153,7 +152,7 @@ $opsi_kat_map = $opsi_kategori_by_jenis ?? [];
       </div>
       <div class="card-footer d-flex flex-wrap gap-2 justify-content-end">
         <a href="<?= e(url('/pengeluaran')) ?>" class="btn">Batal</a>
-        <button type="submit" class="btn btn-primary"><i class="ti ti-device-floppy me-1" aria-hidden="true"></i><?= $mode === 'edit' ? 'Simpan perubahan' : 'Simpan pengeluaran' ?></button>
+        <button type="submit" class="btn btn-primary"><?= $mode === 'edit' ? 'Simpan perubahan' : 'Simpan pengeluaran' ?></button>
       </div>
     </form>
   </div>

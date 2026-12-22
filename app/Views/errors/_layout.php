@@ -1,9 +1,4 @@
 <?php
-/**
- * Kerangka halaman error berdiri sendiri (tanpa panel admin, baik saat login maupun belum).
- * Set sebelum include: $err = ['code'=>int, 'title'=>string, 'text'=>string, 'icon'=>string, 'action_url'=>?string, 'action_label'=>?string]
- * Opsional dari ErrorHandler: $message (pesan khusus, sudah aman untuk pengguna).
- */
 $err_app = $app_name ?? 'Laporan Pupuk NPK & H2O2';
 $err_text = (isset($message) && is_string($message) && $message !== '') ? $message : $err['text'];
 ob_start(); ?>
@@ -16,8 +11,8 @@ ob_start(); ?>
         <h1 class="h2 mt-2"><?= e($err['title']) ?></h1>
         <p class="text-secondary"><?= e($err_text) ?></p>
         <div class="d-flex flex-wrap justify-content-center gap-2 mt-4">
-          <a href="javascript:history.back()" class="btn"><i class="ti ti-arrow-left me-1" aria-hidden="true"></i>Kembali</a>
-          <a href="<?= e($err['action_url'] ?? url('/dashboard')) ?>" class="btn btn-primary"><i class="ti ti-home me-1" aria-hidden="true"></i><?= e($err['action_label'] ?? 'Ke Dashboard') ?></a>
+          <a href="javascript:history.back()" class="btn">Kembali</a>
+          <a href="<?= e($err['action_url'] ?? url('/dashboard')) ?>" class="btn btn-primary"><?= e($err['action_label'] ?? 'Ke dashboard') ?></a>
         </div>
       </div>
     </div>
@@ -27,14 +22,9 @@ ob_start(); ?>
 <!doctype html>
 <html lang="id">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+<?php require __DIR__ . '/../partials/head.php'; ?>
   <meta name="robots" content="noindex">
-  <title><?= e((string) $err['code']) ?> · <?= e($err['title']) ?> · <?= e($err_app) ?></title>
-  <link rel="icon" href="<?= e(asset('img/favicon.svg')) ?>" type="image/svg+xml">
-  <link rel="stylesheet" href="<?= e(asset('vendor/tabler/css/tabler.min.css')) ?>">
-  <link rel="stylesheet" href="<?= e(asset('vendor/tabler-icons/tabler-icons.min.css')) ?>">
-  <link rel="stylesheet" href="<?= e(asset('css/app.css')) ?>">
+  <title><?= e((string) $err['code']) ?> - <?= e($err['title']) ?> - <?= e($err_app) ?></title>
 </head>
 <body>
 <main class="lp-public">

@@ -1,9 +1,3 @@
-<?php
-/**
- * Dokumen PDF (kontrak §3.9) — dirender tanpa layout oleh PdfService lalu ke mPDF.
- * Footer "Halaman x dari y" diset PdfService (SetHTMLFooter), bukan di sini. Tanpa QR (keputusan user).
- */
-?>
 <html>
 <head>
   <meta charset="utf-8">

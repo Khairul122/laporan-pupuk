@@ -1,5 +1,4 @@
 <?php
-/** Kontrak §3.7 + §3.4 v2 form lokasi. */
 $form_title = $mode === 'edit' ? 'Ubah lokasi/blok' : 'Tambah lokasi/blok';
 $form_icon = 'ti ti-map-pin';
 $back_url = url('/master/lokasi');
@@ -33,7 +32,7 @@ $opsi_jenis = $opsi_jenis ?? [];
   <select id="jenis_pupuk_id" name="jenis_pupuk_id" class="form-select<?= $inv('jenis_pupuk_id') ?>"<?= $aria('jenis_pupuk_id') ?>>
     <option value="">Semua produk</option>
     <?php foreach ($opsi_jenis as $j): ?>
-      <option value="<?= (int) $j['id'] ?>"<?= $v_jenis === (string) $j['id'] ? ' selected' : '' ?>><?= e($j['kode'] . ' — ' . $j['nama']) ?></option>
+      <option value="<?= (int) $j['id'] ?>"<?= $v_jenis === (string) $j['id'] ? ' selected' : '' ?>><?= e($j['kode'] . ' - ' . $j['nama']) ?></option>
     <?php endforeach; ?>
   </select>
   <?= $ferr('jenis_pupuk_id') ?>

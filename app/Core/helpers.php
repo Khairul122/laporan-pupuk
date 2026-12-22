@@ -6,17 +6,11 @@ use App\Core\Auth;
 use App\Core\Csrf;
 use App\Core\Session;
 
-/**
- * Escape HTML output untuk keamanan XSS.
- */
 function e(?string $value): string
 {
     return htmlspecialchars((string) ($value ?? ''), ENT_QUOTES, 'UTF-8');
 }
 
-/**
- * Bangun URL absolut atau relatif terhadap base path aplikasi.
- */
 function url(string $path = ''): string
 {
     $path = '/' . ltrim($path, '/');
@@ -24,10 +18,8 @@ function url(string $path = ''): string
         $path = '';
     }
 
-    // Deteksi base path dari subfolder jika dijalankan di localhost/laporan-pupuk
     $scriptDir = str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? ''));
     if ($scriptDir !== '/' && $scriptDir !== '.' && $scriptDir !== '') {
-        // Jika scriptDir mengandung /public di akhir, potong
         if (str_ends_with($scriptDir, '/public')) {
             $scriptDir = substr($scriptDir, 0, -7);
         }
@@ -37,26 +29,19 @@ function url(string $path = ''): string
     return $path ?: '/';
 }
 
-/**
- * Bangun URL untuk aset statis (CSS, JS, Gambar).
- */
 function asset(string $path): string
 {
-    return url('/assets/' . ltrim($path, '/'));
+    $path = ltrim($path, '/');
+    $versi = @filemtime(BASE_PATH . '/public/assets/' . $path);
+    return url('/assets/' . $path) . ($versi ? '?v=' . $versi : '');
 }
 
-/**
- * Ambil nilai input lama dari session flash.
- */
 function old(string $key, mixed $default = ''): mixed
 {
     $oldInput = Session::getFlash('old', []);
     return $oldInput[$key] ?? $default;
 }
 
-/**
- * Format angka desimal Indonesia (1.250,50 atau 1.250).
- */
 function format_angka(string|float|int|null $angka, int $decimals = 2): string
 {
     if ($angka === null || $angka === '') {
@@ -66,9 +51,6 @@ function format_angka(string|float|int|null $angka, int $decimals = 2): string
     return number_format($num, $decimals, ',', '.');
 }
 
-/**
- * Format tanggal Indonesia (mis. 27 November 2026 atau 27 Nov 2026).
- */
 function tanggal_indo(?string $tanggal, bool $shortMonth = false): string
 {
     if (!$tanggal) {
@@ -99,9 +81,6 @@ function tanggal_indo(?string $tanggal, bool $shortMonth = false): string
     return "$d $namaBulan $y";
 }
 
-/**
- * Konversi angka bulan (1-12) ke angka romawi.
- */
 function bulan_romawi(int|string $bulan): string
 {
     $romawi = [
@@ -121,14 +100,6 @@ function csrf_field(): string
     return Csrf::field();
 }
 
-/**
- * Format angka Ton khusus cetakan laporan Daily Stock (SPEC-V2 §6).
- * Mode:
- * - '2dec'   : 2 angka desimal (1.234,50), 0.00 -> $zeroDisplay ('-')
- * - '1_or_2' : 1 desimal bila perseratusan 0 (60,0), else 2 desimal (47,12), 0.00 -> '-'
- * - 'party'  : 0 desimal bila bulat (4.200), else 2 desimal, 0.00 -> '-'
- * - 'int'    : bilangan bulat ribuan (101), 0 -> '-'
- */
 function format_ton_laporan(string|float|int|null $angka, string $mode = '2dec', string $zeroDisplay = '-'): string
 {
     if ($angka === null || $angka === '') {
@@ -164,9 +135,6 @@ function format_ton_laporan(string|float|int|null $angka, string $mode = '2dec',
     return number_format($num, 2, ',', '.');
 }
 
-/**
- * Nama hari bahasa Indonesia dari tanggal Y-m-d.
- */
 function hari_indo(?string $tanggal, bool $uppercase = false): string
 {
     if (!$tanggal) {
@@ -189,9 +157,6 @@ function hari_indo(?string $tanggal, bool $uppercase = false): string
     return $uppercase ? strtoupper($nama) : $nama;
 }
 
-/**
- * Format tanggal Indonesia uppercase penuh (mis. 24 NOVEMBER 2026).
- */
 function tanggal_indo_upper(?string $tanggal): string
 {
     if (!$tanggal) {
@@ -200,11 +165,8 @@ function tanggal_indo_upper(?string $tanggal): string
     return strtoupper(tanggal_indo($tanggal, false));
 }
 
-/**
- * Label shift yang ramah dibaca.
- */
 function shift_label(string $shift, bool $uppercase = false): string
 {
-    $label = strtoupper($shift) === 'NIGHT' ? 'Night Shift' : 'Day Shift';
+    $label = strtoupper($shift) === 'NIGHT' ? 'Swing Shift' : 'Day Shift';
     return $uppercase ? strtoupper($label) : $label;
 }

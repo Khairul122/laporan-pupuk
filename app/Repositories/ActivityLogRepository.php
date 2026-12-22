@@ -55,7 +55,6 @@ class ActivityLogRepository
 
         $whereClause = implode(' AND ', $where);
 
-        // Hitung total
         $countStmt = $pdo->prepare("SELECT COUNT(*) FROM activity_logs al WHERE $whereClause");
         $countStmt->execute($params);
         $total = (int) $countStmt->fetchColumn();

@@ -211,6 +211,8 @@ class LoadingKapalService
     public function storeMuat(int $kapalId, array $data, array $authUser): int
     {
         return Database::transaction(function () use ($kapalId, $data, $authUser) {
+            $this->jenisRepo->lockForUpdate($this->kapalRepo->lockJenisId($kapalId) ?? 0);
+
             $kapal = $this->kapalRepo->findById($kapalId);
             if (!$kapal) {
                 throw new NotFoundException('Data loading kapal tidak ditemukan.');
@@ -229,8 +231,6 @@ class LoadingKapalService
             }
 
             $jenisId = (int) $kapal['jenis_pupuk_id'];
-            $this->jenisRepo->lockForUpdate($jenisId);
-
             $kompId = (int) ($data['kompartemen_id'] ?? 0);
             $komp = $this->kompRepo->findById($kompId);
             if (!$komp || (int) $komp['jenis_pupuk_id'] !== $jenisId || !(bool) $komp['is_active']) {
@@ -239,10 +239,8 @@ class LoadingKapalService
 
             $muatTon = Jumlah::from($data['muat_ton'])->getRaw();
 
-            // BR-17: Cek kecukupan stok kompartemen
             $this->stokService->assertKompartemenCukup($kompId, $muatTon);
 
-            // BR-19: Cek tidak melebihi party_ton
             $muatSistem = $this->muatRepo->sumByKapal($kapalId);
             $kumulatifBaru = bcadd(bcadd((string) $kapal['muat_awal_ton'], $muatSistem, 2), $muatTon, 2);
             $party = (string) $kapal['party_ton'];
@@ -264,7 +262,6 @@ class LoadingKapalService
 
             $muatId = $this->muatRepo->create($payload);
 
-            // Jika balance = 0.00 -> auto FINISHED (BR-19)
             if (bccomp($kumulatifBaru, $party, 2) === 0) {
                 $this->kapalRepo->setStatus($kapalId, 'FINISHED', $tanggal, (int) $authUser['id']);
             }
@@ -277,6 +274,9 @@ class LoadingKapalService
     public function updateMuat(int $muatId, array $data, array $authUser): int
     {
         return Database::transaction(function () use ($muatId, $data, $authUser) {
+            $kapalId = $this->muatRepo->lockKapalId($muatId) ?? 0;
+            $this->jenisRepo->lockForUpdate($this->kapalRepo->lockJenisId($kapalId) ?? 0);
+
             $old = $this->muatRepo->findById($muatId);
             if (!$old) {
                 throw new NotFoundException('Sesi muat kapal tidak ditemukan.');
@@ -285,10 +285,8 @@ class LoadingKapalService
                 throw new AksesDitolakException('Anda tidak berhak mengedit sesi muat ini.');
             }
 
-            $kapalId = (int) $old['loading_kapal_id'];
             $kapal = $this->kapalRepo->findById($kapalId);
             $jenisId = (int) $kapal['jenis_pupuk_id'];
-            $this->jenisRepo->lockForUpdate($jenisId);
 
             $today = date('Y-m-d');
             $tanggal = $data['tanggal'];

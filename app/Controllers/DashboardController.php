@@ -21,8 +21,11 @@ class DashboardController extends Controller
     {
         $data = $this->service->getDashboardData();
 
+        $stok = implode('', array_map(fn(array $c): string => ', stok ' . $c['kode'] . ' ' . $c['status'], $data['stok_cards']));
+
         return $this->view('dashboard.index', array_merge([
-            'page_title'  => 'Dashboard Monitoring Pupuk',
+            'page_title'  => 'Dashboard',
+            'subjudul'    => tanggal_indo(date('Y-m-d')) . $stok,
             'breadcrumbs' => [
                 ['label' => 'Dashboard', 'url' => null],
             ],

@@ -22,7 +22,6 @@ class AuthService
 
     public function attempt(string $username, string $password, string $ip): array
     {
-        // 1. Cek Rate Limit
         $lockedUntil = RateLimiter::checkLock($username, $ip);
         if ($lockedUntil !== null) {
             throw new ValidationException(
@@ -31,10 +30,8 @@ class AuthService
             );
         }
 
-        // 2. Ambil user
         $user = $this->userRepo->findByUsername($username);
 
-        // Pesan seragam untuk keamanan (SPEC 4.1)
         $invalidMsg = ['username' => ['Username atau password salah.']];
 
         if (!$user || (int) $user['is_active'] !== 1) {
@@ -49,13 +46,11 @@ class AuthService
             throw new ValidationException($invalidMsg, 'Username atau password salah.');
         }
 
-        // 3. Rehash jika diperlukan
         if (password_needs_rehash($user['password_hash'], PASSWORD_DEFAULT)) {
             $newHash = password_hash($password, PASSWORD_DEFAULT);
             $this->userRepo->updatePassword((int) $user['id'], $newHash, (int) $user['must_change_password']);
         }
 
-        // 4. Catat sukses login
         RateLimiter::recordAttempt($username, $ip, true);
         $this->userRepo->updateLastLogin((int) $user['id']);
         Auth::login($user);
@@ -93,7 +88,6 @@ class AuthService
             throw new ValidationException(['password_baru' => ['Password baru minimal 8 karakter.']]);
         }
 
-        // Wajib mengandung huruf dan angka (SPEC 4.14)
         if (!preg_match('/[A-Za-z]/', $newPassword) || !preg_match('/[0-9]/', $newPassword)) {
             throw new ValidationException(['password_baru' => ['Password baru harus mengandung kombinasi huruf dan angka.']]);
         }
@@ -101,7 +95,6 @@ class AuthService
         $hash = password_hash($newPassword, PASSWORD_DEFAULT);
         $this->userRepo->updatePassword($userId, $hash, 0);
 
-        // Update status di session
         Auth::updateUser(['must_change_password' => 0]);
 
         $this->logService->log('ubah_password', 'auth', "Pengguna {$user['nama']} berhasil mengubah password.", $userId);

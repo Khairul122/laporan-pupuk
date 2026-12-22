@@ -1,4 +1,3 @@
-<?php /** CSS dokumen PDF — hanya properti yang didukung mPDF (tanpa flex/grid). */ ?>
 <style>
   body { font-family: dejavusans, sans-serif; font-size: 9pt; color: #000; }
   table { border-collapse: collapse; }

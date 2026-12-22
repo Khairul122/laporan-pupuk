@@ -1,5 +1,4 @@
 <?php
-/** Kop surat. $kop (logo_file = path absolut filesystem atau null). */
 $kop_kontak = array_filter([
     !empty($kop['telepon']) ? 'Telp. ' . $kop['telepon'] : null,
     !empty($kop['email']) ? 'Email: ' . $kop['email'] : null,

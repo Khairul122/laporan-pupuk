@@ -1,5 +1,4 @@
 <?php
-/** Blok tanda tangan: kiri "Diketahui oleh", kanan "{Kota}, {tanggal}" + "Dibuat oleh". Kosong → garis titik. */
 $ttd_nama = fn(?string $n): string => ($n !== null && $n !== '') ? e($n) : '(..............................................)';
 $ttd_nip = fn(?string $n): string => ($n !== null && $n !== '') ? 'NIP. ' . e($n) : 'NIP. ..................................';
 ?>

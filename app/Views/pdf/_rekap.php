@@ -1,4 +1,3 @@
-<?php /** Rekap stok per jenis (BR-13). */ ?>
 <h3>B. Rekapitulasi Stok per Jenis Pupuk</h3>
 <table class="data">
   <thead>

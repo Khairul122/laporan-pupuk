@@ -35,6 +35,31 @@ class LoadingKapalMuatRepository
         return $row ?: null;
     }
 
+    public function getForRincian(string $mulai, string $selesai): array
+    {
+        $pdo = Database::getConnection();
+        $sql = "SELECT lkm.tanggal, lkm.shift, lkm.muat_ton AS jumlah, lkm.petugas, lkm.keterangan,
+                       jp.nama AS jenis_nama, s.kode AS satuan, lk.gudang_tujuan AS lokasi_nama,
+                       CONCAT('Loading Kapal ', lk.nama_kapal) AS keperluan
+                FROM loading_kapal_muat lkm
+                JOIN loading_kapal lk ON lk.id = lkm.loading_kapal_id
+                JOIN jenis_pupuk jp ON jp.id = lk.jenis_pupuk_id
+                JOIN satuan s ON s.id = jp.satuan_id
+                WHERE lkm.tanggal BETWEEN ? AND ?
+                ORDER BY lkm.tanggal ASC, FIELD(lkm.shift, 'DAY', 'NIGHT') ASC, lkm.id ASC";
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute([$mulai, $selesai]);
+        return $stmt->fetchAll() ?: [];
+    }
+
+    public function lockKapalId(int $id): ?int
+    {
+        $stmt = Database::getConnection()->prepare("SELECT loading_kapal_id FROM loading_kapal_muat WHERE id = ? FOR UPDATE");
+        $stmt->execute([$id]);
+        $kapalId = $stmt->fetchColumn();
+        return $kapalId === false ? null : (int) $kapalId;
+    }
+
     public function sumByKapal(int $kapalId): string
     {
         $pdo = Database::getConnection();

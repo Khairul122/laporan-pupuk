@@ -62,7 +62,6 @@ class Validator
                 break;
 
             case 'nullable':
-                // Tidak melakukan pengecekan jika kosong
                 break;
 
             case 'numeric':
@@ -72,7 +71,6 @@ class Validator
                 break;
 
             case 'jumlah':
-                // Khusus validasi desimal jumlah pupuk (format ID / US > 0)
                 if ($value !== null && $value !== '') {
                     $norm = Jumlah::normalize($value);
                     if ($norm === null) {
@@ -95,7 +93,6 @@ class Validator
                 break;
 
             case 'max_date':
-                // max_date:today atau max_date:Y-m-d
                 if ($value !== null && $value !== '') {
                     $max = $params[0] === 'today' ? date('Y-m-d') : $params[0];
                     if ($value > $max) {
@@ -105,7 +102,6 @@ class Validator
                 break;
 
             case 'exact_date':
-                // exact_date:today
                 if ($value !== null && $value !== '') {
                     $target = $params[0] === 'today' ? date('Y-m-d') : $params[0];
                     if ($value !== $target) {
@@ -139,7 +135,6 @@ class Validator
                 break;
 
             case 'exists':
-                // exists:table,column
                 if ($value !== null && $value !== '') {
                     $table = $params[0];
                     $column = $params[1] ?? 'id';
@@ -153,7 +148,6 @@ class Validator
                 break;
 
             case 'unique':
-                // unique:table,column,exceptId
                 if ($value !== null && $value !== '') {
                     $table = $params[0];
                     $column = $params[1] ?? 'id';

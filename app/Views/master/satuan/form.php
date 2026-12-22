@@ -1,5 +1,4 @@
 <?php
-/** Kontrak §3.7 form satuan. $item: id, kode, nama. */
 $form_title = $mode === 'edit' ? 'Ubah satuan' : 'Tambah satuan';
 $form_icon = 'ti ti-ruler-measure';
 $back_url = url('/master/satuan');
