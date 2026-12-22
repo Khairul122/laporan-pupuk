@@ -83,6 +83,10 @@
     } catch (e) {}
   });
 
+  semua('.lp-baru').forEach(function (tr) {
+    M.inView(tr, function () { tr.classList.add('is-luntur'); }, { amount: 0.5 });
+  });
+
   document.addEventListener('lp:kerangka', function (ev) {
     M.animate(ev.detail, { opacity: [0, 1] }, { duration: 0.15, ease: halus });
     M.animate(semua('.sk', ev.detail), { opacity: [1, 0.45, 1] }, { duration: 1.4, ease: 'easeInOut', repeat: Infinity });

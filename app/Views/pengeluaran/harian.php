@@ -79,7 +79,7 @@ $jumlah_baris = min($maks_baris, max(10, count($baris)));
   <script type="application/json" id="data-harian"><?= json_encode(['lokasi' => $lokasi, 'stok' => array_merge(...array_map(fn($g) => array_map(fn($k) => ['id' => $k['id'], 'nama' => $g['kode'] . ' ' . $k['nama'], 'sisa' => $k['sisa']], $g['kompartemen']), $grup ?: [['kode' => '', 'kompartemen' => []]]))], $json_flags) ?></script>
   <div class="card-footer d-flex flex-wrap gap-3 align-items-center lp-harian-footer">
     <button type="button" class="btn" data-tambah-baris><i class="ti ti-plus" aria-hidden="true"></i><span class="lp-teks-lebar">Tambah baris</span></button>
-    <div class="me-auto small" data-ringkasan role="status">Belum ada baris terisi.</div>
+    <div class="me-auto small" data-ringkasan role="status" aria-live="polite">Belum ada baris terisi.</div>
     <button type="submit" class="btn btn-primary">Simpan semua</button>
   </div>
 </form>

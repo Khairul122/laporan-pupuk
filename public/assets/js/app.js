@@ -11,6 +11,38 @@
     return /^-?\d+(\.\d+)?$/.test(s) ? parseFloat(s) : NaN;
   }
 
+  function formatTon(n) {
+    return (Math.round(n * 100) / 100 || 0).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  var tanpaGerak = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var angkaTampil = new WeakMap();
+  function tulisAngka(el, tujuan, teks) {
+    var c = angkaTampil.get(el);
+    if (!c) angkaTampil.set(el, c = {});
+    c.teks = teks;
+    if (c.gerak && c.tujuan === tujuan) return;
+    if (c.gerak) c.gerak.stop();
+    c.gerak = null;
+    c.tujuan = tujuan;
+    var kabar = el.closest('[aria-live]');
+    function akhir() {
+      c.gerak = null;
+      c.nilai = tujuan;
+      if (kabar) kabar.setAttribute('aria-live', 'polite');
+      el.textContent = c.teks(tujuan);
+    }
+    if (!window.Motion || tanpaGerak || !el.offsetParent || !isFinite(c.nilai) || c.nilai === tujuan) { akhir(); return; }
+    if (kabar) kabar.setAttribute('aria-live', 'off');
+    el.textContent = teks(c.nilai);
+    c.gerak = window.Motion.animate(c.nilai, tujuan, {
+      duration: 0.4,
+      ease: [0.22, 1, 0.36, 1],
+      onUpdate: function (n) { if (c.tujuan === tujuan) { c.nilai = n; el.textContent = c.teks(n); } },
+      onComplete: function () { if (c.tujuan === tujuan) akhir(); }
+    });
+  }
+
   function getModalApi() {
     if (window.bootstrap && window.bootstrap.Modal) return window.bootstrap.Modal;
     if (window.tabler && window.tabler.Modal) return window.tabler.Modal;
@@ -56,6 +88,11 @@
         focusTarget();
       }
     });
+  });
+
+  document.addEventListener('shown.bs.modal', function (ev) {
+    var awal = ev.target.querySelector('[data-fokus-awal]');
+    if (awal) awal.focus();
   });
 
   document.addEventListener('show.bs.modal', function (ev) {
@@ -156,6 +193,9 @@
     var kompSisaEl = kompBox ? kompBox.querySelector('[data-sisa-komp]') : null;
     var satuanEl = document.getElementById('satuan');
     var jumlahEl = document.getElementById('jumlah');
+    var nantiEl = kompBox ? kompBox.querySelector('[data-sisa-nanti]') : null;
+    var kompLama = jenisSelect.getAttribute('data-komp-lama');
+    var jumlahLama = parseFloat(jenisSelect.getAttribute('data-jumlah-lama')) || 0;
     var warnEl = document.getElementById('jumlah-warning');
     var keperluanEl = document.getElementById('keperluan');
     var lokasiEl = document.getElementById('lokasi_id');
@@ -163,12 +203,13 @@
     var currentSatuan = '';
     var labels = { aman: 'Stok aman', menipis: 'Stok menipis', habis: 'Stok habis' };
 
-    function render(sisaFmt, satuan, status) {
+    function denganSatuan(n) { return formatTon(n) + ' ' + currentSatuan; }
+    function render(satuan, status) {
       if (!box) return;
       box.hidden = false;
       box.setAttribute('data-status', status || 'aman');
       currentSatuan = satuan || '';
-      box.querySelector('[data-sisa]').textContent = sisaFmt + ' ' + currentSatuan;
+      tulisAngka(box.querySelector('[data-sisa]'), currentSisa, denganSatuan);
       box.querySelector('[data-status-label]').textContent = labels[status] || '';
       if (satuanEl) satuanEl.value = currentSatuan;
       updateKompSisa();
@@ -177,7 +218,7 @@
       if (kompSelect && kompSelect.value) {
         var kOpt = kompSelect.options[kompSelect.selectedIndex];
         var ks = kOpt ? parseFloat(kOpt.getAttribute('data-sisa')) : NaN;
-        if (isFinite(ks)) return ks;
+        if (isFinite(ks)) return kompSelect.value === kompLama ? ks + jumlahLama : ks;
       }
       return currentSisa;
     }
@@ -186,7 +227,7 @@
       var kOpt = kompSelect.options[kompSelect.selectedIndex];
       if (kOpt && kOpt.value && kOpt.getAttribute('data-sisa-fmt') !== null) {
         kompBox.hidden = false;
-        kompSisaEl.textContent = kOpt.getAttribute('data-sisa-fmt') + ' ' + currentSatuan;
+        tulisAngka(kompSisaEl, parseFloat(kOpt.getAttribute('data-sisa')), denganSatuan);
       } else {
         kompBox.hidden = true;
       }
@@ -197,6 +238,10 @@
       var j = parseJumlah(jumlahEl.value);
       var limit = getEffectiveSisa();
       warnEl.hidden = !(isFinite(j) && isFinite(limit) && j > limit);
+      if (!nantiEl) return;
+      var tampil = j > 0 && j <= limit && !!kompSelect.value;
+      if (nantiEl.hidden === tampil) nantiEl.hidden = !tampil;
+      if (tampil) tulisAngka(nantiEl.querySelector('strong'), limit - j, denganSatuan);
     }
     function syncDefaultKeperluan() {
       if (!keperluanEl || keperluanEl.value.trim() !== '') return;
@@ -221,7 +266,7 @@
       syncKompartemenOptions(opt.value, null);
       syncKategoriOptions(opt.value);
       currentSisa = parseFloat(opt.getAttribute('data-sisa'));
-      render(opt.getAttribute('data-sisa-fmt') || '-', opt.getAttribute('data-satuan'), opt.getAttribute('data-status'));
+      render(opt.getAttribute('data-satuan'), opt.getAttribute('data-status'));
       checkJumlah();
       syncDefaultKeperluan();
       if (box) box.setAttribute('aria-busy', 'true');
@@ -233,7 +278,7 @@
           if (Array.isArray(d.kompartemen)) {
             syncKompartemenOptions(opt.value, d.kompartemen);
           }
-          render(d.sisa_fmt, d.satuan, d.status);
+          render(d.satuan, d.status);
           checkJumlah();
         })
         .catch(function () {})
@@ -255,16 +300,24 @@
     var projKumEl = kapalCalc.querySelector('[data-kapal-proj-kumulatif]');
     var projBalEl = kapalCalc.querySelector('[data-kapal-proj-balance]');
     var projWarnEl = kapalCalc.querySelector('[data-kapal-proj-warning]');
-    var fmtId = function (n) {
-      return n.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    };
+    var denganTon = function (n) { return formatTon(n) + ' Ton'; };
+    var pratinjau = Array.prototype.map.call(document.querySelectorAll('.lp-gambar-kapal .palka'), function (palka) {
+      var r = palka.cloneNode();
+      r.setAttribute('class', 'pratinjau');
+      palka.after(r);
+      return r;
+    });
     var updateKapalProj = function () {
       var m = muatInput ? parseJumlah(muatInput.value) : 0;
       if (!isFinite(m) || m < 0) m = 0;
       var kum = baseKum + m;
       var bal = party - kum;
-      if (projKumEl) projKumEl.textContent = fmtId(kum) + ' Ton';
-      if (projBalEl) projBalEl.textContent = fmtId(bal) + ' Ton';
+      if (projKumEl) tulisAngka(projKumEl, kum, denganTon);
+      if (projBalEl) tulisAngka(projBalEl, bal, denganTon);
+      var palkaTerisi = party > 0 ? Math.min(100, Math.max(0, Math.round(kum / party * 100))) / 20 : 0;
+      pratinjau.forEach(function (r, i) {
+        r.style.transform = 'scaleY(' + Math.max(0, Math.min(1, palkaTerisi - i)) + ')';
+      });
       if (projWarnEl) projWarnEl.hidden = !(bal < -0.001);
     };
     if (muatInput) {
@@ -286,9 +339,7 @@
     var tbody = harian.querySelector('tbody');
     var ringkasan = harian.querySelector('[data-ringkasan]');
     var maksBaris = parseInt(harian.getAttribute('data-maks'), 10);
-    var formatTon = function (n) {
-      return n.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    };
+    var barisStok = {};
     var kolom = function (tr, f) { return tr.querySelector('[data-f="' + f + '"]'); };
     var cariLokasi = function (nama) {
       var kunci = nama.trim().toUpperCase().replace(/^GUDANG/, 'GD').replace(/\s2$/, ' II').replace(/[^A-Z0-9]/g, '');
@@ -344,12 +395,15 @@
       });
       ringkasan.textContent = terisi ? terisi + ' baris, ' + truk + ' truk' : 'Belum ada baris terisi.';
       data.stok.forEach(function (k) {
-        if (!pakai[k.id]) return;
+        if (!pakai[k.id]) { delete barisStok[k.id]; return; }
         var sisa = parseFloat(k.sisa) - pakai[k.id];
-        var el = document.createElement('div');
+        var el = barisStok[k.id] || (barisStok[k.id] = document.createElement('div'));
         el.className = sisa < -0.001 ? 'text-danger fw-semibold' : 'text-secondary';
-        el.textContent = k.nama + ': keluar ' + formatTon(pakai[k.id]) + ' Ton, ' + (sisa < -0.001 ? 'stok kurang ' + formatTon(-sisa) : 'sisa ' + formatTon(sisa)) + ' Ton';
         ringkasan.appendChild(el);
+        tulisAngka(el, pakai[k.id], function (n) {
+          var s = parseFloat(k.sisa) - n;
+          return k.nama + ': keluar ' + formatTon(n) + ' Ton, ' + (sisa < -0.001 ? 'stok kurang ' + formatTon(Math.max(0, -s)) : 'sisa ' + formatTon(Math.max(0, s))) + ' Ton';
+        });
       });
     };
 

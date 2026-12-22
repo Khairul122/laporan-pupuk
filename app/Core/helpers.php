@@ -51,6 +51,11 @@ function format_angka(string|float|int|null $angka, int $decimals = 2): string
     return number_format($num, $decimals, ',', '.');
 }
 
+function baris_baru(int $id): string
+{
+    return in_array($id, (array) \App\Core\Session::getFlash('sorot', []), true) ? ' class="lp-baru"' : '';
+}
+
 function tanggal_indo(?string $tanggal, bool $shortMonth = false): string
 {
     if (!$tanggal) {

@@ -24,6 +24,7 @@ require __DIR__ . '/../partials/menu-data.php';
 </div>
 <?php if (!$hide_menu) { require __DIR__ . '/../partials/menu-mobile.php'; require __DIR__ . '/../partials/cari-cepat.php'; } ?>
 <?php require __DIR__ . '/../partials/confirm-delete.php'; ?>
+<?php if (\App\Core\Session::getFlash('baru_masuk')) { require __DIR__ . '/../partials/dialog-masuk.php'; } ?>
 <?php if (!$hide_menu) { require __DIR__ . '/../partials/kerangka.php'; } ?>
 <script src="<?= e(asset('vendor/tabler/js/tabler.min.js')) ?>" defer></script>
 <?php if (str_contains((string) $content, 'data-chart=')): ?>

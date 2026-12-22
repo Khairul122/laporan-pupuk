@@ -249,7 +249,7 @@ class LoadingKapalController extends Controller
             'keterangan'     => 'nullable|max:255',
         ]);
 
-        $this->service->storeMuat((int) $id, $data, $authUser);
+        $this->flash('sorot', [$this->service->storeMuat((int) $id, $data, $authUser)]);
         $this->flash('success', 'Sesi muat kapal berhasil dicatat.');
         return $this->redirect(url('/kapal/' . $id));
     }
@@ -279,6 +279,7 @@ class LoadingKapalController extends Controller
         ]);
 
         $kapalId = $this->service->updateMuat((int) $muatId, $data, $authUser);
+        $this->flash('sorot', [(int) $muatId]);
         $this->flash('success', 'Sesi muat kapal berhasil diperbarui.');
         return $this->redirect(url('/kapal/' . $kapalId));
     }

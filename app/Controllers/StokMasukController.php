@@ -153,7 +153,7 @@ class StokMasukController extends Controller
             'keterangan'     => 'nullable|max:255',
         ]);
 
-        $this->service->create($data, (int) Auth::id());
+        $this->flash('sorot', [$this->service->create($data, (int) Auth::id())]);
         $this->flash('success', 'Penerimaan stok pupuk berhasil dicatat.');
         return $this->redirect(url('/stok-masuk'));
     }
@@ -226,6 +226,7 @@ class StokMasukController extends Controller
         ]);
 
         $this->service->update((int) $id, $data, (int) Auth::id());
+        $this->flash('sorot', [(int) $id]);
         $this->flash('success', 'Data stok masuk berhasil diperbarui.');
         return $this->redirect(url('/stok-masuk'));
     }

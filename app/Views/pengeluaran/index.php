@@ -48,7 +48,7 @@ $export_query = http_build_query(array_filter($filter, fn($v) => $v !== null && 
       <tbody>
         <?php foreach ($rows as $r): ?>
           <?php $shiftCode = $r['shift'] ?? 'DAY'; ?>
-          <tr>
+          <tr<?= baris_baru((int) $r['id']) ?>>
             <td data-label="Tanggal &amp; shift" class="text-nowrap">
               <div><?= e($r['tanggal_fmt']) ?></div>
               <span class="badge lp-badge-netral mt-1"><?= e($shiftCode === 'NIGHT' ? 'Swing Shift' : 'Day Shift') ?></span>

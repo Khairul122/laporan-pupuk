@@ -86,7 +86,7 @@ class PengeluaranService
         });
     }
 
-    public function createMany(array $rows, array $authUser): int
+    public function createMany(array $rows, array $authUser): array
     {
         return Database::transaction(function () use ($rows, $authUser) {
             $jenisIds = array_unique(array_map(fn (array $r): int => (int) $r['jenis_pupuk_id'], $rows));
@@ -95,9 +95,10 @@ class PengeluaranService
                 $this->jenisRepo->lockForUpdate($jenisId);
             }
 
+            $ids = [];
             foreach ($rows as $i => $row) {
                 try {
-                    $this->create($row, $authUser);
+                    $ids[] = $this->create($row, $authUser);
                 } catch (StokTidakCukupException $e) {
                     throw new ValidationException(["baris-{$i}-jumlah" => ['Baris ' . ($i + 1) . ': ' . $e->getMessage()]]);
                 } catch (ValidationException $e) {
@@ -106,7 +107,7 @@ class PengeluaranService
                 }
             }
 
-            return count($rows);
+            return $ids;
         });
     }
 

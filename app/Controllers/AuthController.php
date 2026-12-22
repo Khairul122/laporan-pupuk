@@ -62,6 +62,7 @@ class AuthController extends Controller
             return $this->redirect(url('/profil/password'));
         }
 
+        $this->flash('baru_masuk', true);
         return $this->redirect(url('/dashboard'));
     }
 

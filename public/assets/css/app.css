@@ -443,6 +443,10 @@ section.lp-kapal .lp-gambar-kapal { width: calc(100% + 2.5rem); margin: 0 -1.25r
   .sk-baris .sk:nth-child(even) { justify-self: end; }
 }
 .lp-kerangka .lp-page-header .sk { background: var(--lp-line); }
+.lp-gambar-kapal .pratinjau { fill: var(--lp-yellow); opacity: .5; transform: scaleY(0); transform-box: fill-box; transform-origin: bottom; transition: transform 350ms cubic-bezier(.22, 1, .36, 1); }
+tr.lp-baru:not(.is-luntur) { background: rgba(var(--lp-yellow-rgb), .4); }
+tr.lp-baru.is-luntur { animation: lp-luntur 1.4s ease-out .6s backwards; }
+@keyframes lp-luntur { from { background-color: rgba(var(--lp-yellow-rgb), .4); } }
 ::view-transition-old(root), ::view-transition-new(root) { mix-blend-mode: normal !important; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
 @media print { .lp-topbar, .lp-rail, .lp-bawah, .lp-filter { display: none !important; } }

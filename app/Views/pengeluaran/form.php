@@ -39,7 +39,7 @@ $opsi_kat_map = $opsi_kategori_by_jenis ?? [];
           <div class="col-12 col-md-4">
             <label class="form-label" for="jenis_pupuk_id">Jenis pupuk <span class="req" aria-hidden="true">*</span></label>
             <select id="jenis_pupuk_id" name="jenis_pupuk_id" class="form-select<?= $inv('jenis_pupuk_id') ?>" required
-                    data-stok-api="<?= e($stok_api_url) ?>" data-jenis-master="true"<?= $aria('jenis_pupuk_id') ?>>
+                    data-stok-api="<?= e($stok_api_url) ?>" data-komp-lama="<?= (int) ($stok_lama['kompartemen_id'] ?? 0) ?>" data-jumlah-lama="<?= e($stok_lama['jumlah'] ?? '0') ?>" data-jenis-master="true"<?= $aria('jenis_pupuk_id') ?>>
               <option value="">Pilih jenis pupuk</option>
               <?php foreach ($opsi_jenis as $o): ?>
                 <option value="<?= (int) $o['id'] ?>" data-kode="<?= e($o['kode']) ?>" data-satuan="<?= e($o['satuan']) ?>"
@@ -92,7 +92,7 @@ $opsi_kat_map = $opsi_kategori_by_jenis ?? [];
               <div>
                 <div class="small text-secondary">Sisa stok total <span class="badge bg-transparent text-secondary border ms-1" data-status-label></span></div>
                 <strong data-sisa>–</strong>
-                <div class="small text-secondary mt-1" id="stok-live-komp" hidden>Kompartemen dipilih: <strong class="text-body" data-sisa-komp>–</strong></div>
+                <div class="small text-secondary mt-1" id="stok-live-komp" hidden>Kompartemen dipilih: <strong class="text-body" data-sisa-komp>–</strong><span data-sisa-nanti hidden>, menjadi <strong class="text-body">–</strong></span></div>
               </div>
               <div class="ms-auto small text-secondary d-none d-sm-block text-end">Hanya info, stok kompartemen dicek ulang<br>saat data disimpan.</div>
             </div>

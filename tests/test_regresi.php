@@ -167,7 +167,7 @@ try {
     $kunciError = array_key_first($e->getErrors());
 }
 $cek('Input harian: stok kurang di baris 2 membatalkan semua baris', ['baris-1-jumlah', $awal], [$kunciError, $hitungBaris()]);
-$cek('Input harian: NPK dan H2O2 tersimpan sekaligus', [2, $awal + 2], [(new PengeluaranService())->createMany([$baris(5, '10'), $baris(2, '1.065')], ADMIN), $hitungBaris()]);
+$cek('Input harian: NPK dan H2O2 tersimpan sekaligus', [2, $awal + 2], [count((new PengeluaranService())->createMany([$baris(5, '10'), $baris(2, '1.065')], ADMIN)), $hitungBaris()]);
 $cek('1.065 dibaca seribu enam puluh lima', '1065.00', $pdo->query('SELECT jumlah FROM pengeluaran ORDER BY id DESC LIMIT 1')->fetchColumn());
 $cek('Desimal titik tetap desimal', ['61.60', '0.13', '1065.50'], array_map(Jumlah::normalize(...), ['61.6', '0.125', '1.065,5']));
 $cek('Daily Stock memakai SWING SHIFT', true, str_ends_with($laporan->buildDailyStock('2026-11-25', 'NIGHT')['kop']['subjudul_shift'], 'SWING SHIFT'));

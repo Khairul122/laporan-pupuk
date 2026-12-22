@@ -45,7 +45,7 @@
       <tbody>
         <?php foreach ($rows as $r): ?>
           <?php $shiftCode = $r['shift'] ?? 'DAY'; ?>
-          <tr>
+          <tr<?= baris_baru((int) $r['id']) ?>>
             <td data-label="Tanggal &amp; shift" class="text-nowrap">
               <div><?= e($r['tanggal_fmt']) ?></div>
               <span class="badge lp-badge-netral mt-1"><?= e($r['shift_label'] ?? ($shiftCode === 'NIGHT' ? 'Swing Shift' : 'Day Shift')) ?></span>

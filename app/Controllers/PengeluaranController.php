@@ -201,9 +201,10 @@ class PengeluaranController extends Controller
 
         $input = $request->post('baris', []);
         $rows = $this->bacaBaris(is_array($input) ? array_values($input) : [], $kepala);
-        $jumlah = $this->service->createMany($rows, Auth::user());
+        $ids = $this->service->createMany($rows, Auth::user());
 
-        $this->flash('success', "{$jumlah} baris pengeluaran berhasil disimpan. Periksa daftarnya, lalu cetak Daily Stock.");
+        $this->flash('sorot', $ids);
+        $this->flash('success', count($ids) . " baris pengeluaran berhasil disimpan. Periksa daftarnya, lalu cetak Daily Stock.");
         return $this->redirect(url('/pengeluaran') . '?' . http_build_query([
             'mulai' => $kepala['tanggal'], 'selesai' => $kepala['tanggal'], 'shift' => $kepala['shift'],
         ]));
@@ -402,7 +403,7 @@ class PengeluaranController extends Controller
             'keterangan'           => 'nullable|max:500',
         ]);
 
-        $this->service->create($data, $authUser);
+        $this->flash('sorot', [$this->service->create($data, $authUser)]);
         $this->flash('success', 'Pengeluaran pupuk berhasil dicatat.');
         return $this->redirect(url('/pengeluaran'));
     }
@@ -468,6 +469,7 @@ class PengeluaranController extends Controller
                 ['label' => 'Edit', 'url' => null],
             ],
             'mode'                     => 'edit',
+            'stok_lama'                => ['kompartemen_id' => (int) $item['kompartemen_id'], 'jumlah' => (string) $item['jumlah']],
             'action_url'               => url('/pengeluaran/' . $id . '/update'),
             'item'                     => [
                 'id'                   => $item['id'],
@@ -530,6 +532,7 @@ class PengeluaranController extends Controller
         ]);
 
         $this->service->update((int) $id, $data, $authUser);
+        $this->flash('sorot', [(int) $id]);
         $this->flash('success', 'Data pengeluaran berhasil diperbarui.');
         return $this->redirect(url('/pengeluaran'));
     }

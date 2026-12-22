@@ -136,7 +136,7 @@ $opsi_shift = $opsi_shift ?? [['value' => 'DAY', 'label' => 'Day Shift'], ['valu
       </thead>
       <tbody>
         <?php foreach ($muat_rows as $m): ?>
-          <tr>
+          <tr<?= baris_baru((int) $m['id']) ?>>
             <td data-label="Tanggal &amp; shift" class="text-nowrap">
               <div><?= e($m['tanggal_fmt']) ?></div>
               <span class="badge lp-badge-netral mt-1"><?= e($m['shift_label']) ?></span>
